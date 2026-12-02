@@ -136,6 +136,8 @@ const groups = t => classifyMeal(t).groups;
     eq('nuevo: post-entreno 21:00 lunes y martes', [gg(0, 'DE'), gg(1, 'DE'), sc[1].slots.DE.training, gg(2, 'DE')], [['FRUTA'], ['FRUTA', 'LACTEO'], true, null]);
     eq('nuevo: cena del sábado (con comilla)', [gg(5, 'CEN'), note(5, 'CEN', 'PESCADO')], [['VERDURA', 'CHO', 'PESCADO'], 'blanco']);
     eq('nuevo: merienda del jueves', gg(3, 'MER'), ['LACTEO', 'FRUTA', 'FS']);
+    const dic = parseScheme(v.map((r, i) => i === 5 ? ['Merienda 18:30', 'LÁCTEO tipo skyr + Fruta + Avena', 'LÁCTEO tipo skyr + Fruta + Avena', 'LÁCTEO tipo skyr + Fruta\n+ Avena', 'LÁCTEO + Fruta + Frutos\nsecos + Avena', 'LÁCTEO tipo\nskyr + Fruta +\nAvena', 'LÁCTEO + Fruta + Frutos\nsecos + Avena', 'LÁCTEO tipo skyr +\nFruta + Avena'] : r));
+    eq('diciembre: merienda con avena', dic.map(d => d.slots.MER.groups.map(x => x.g)), [['LACTEO', 'FRUTA', 'CHO'], ['LACTEO', 'FRUTA', 'CHO'], ['LACTEO', 'FRUTA', 'CHO'], ['LACTEO', 'FRUTA', 'FS', 'CHO'], ['LACTEO', 'FRUTA', 'CHO'], ['LACTEO', 'FRUTA', 'FS', 'CHO'], ['LACTEO', 'FRUTA', 'CHO']]);
     eq('nuevo: nota de la bici', sc[3].bikeNote, 'Llevar 250 ml isotónico y 1 guayaba a la hora.');
 
     const bike = evaluateDay(sc[3], { ENT: '11:00 Bici 81.3Km 4h' }, {}, true);
@@ -172,6 +174,9 @@ const groups = t => classifyMeal(t).groups;
     const sl3 = { ...slots, DES: '9:30 Café con leche, croissant, zumo de naranja' };
     const junk = scoreDay(evaluateDay(day, sl3, {}, false), sl3, 'past', () => 1).rows.DES;
     eq('progreso: algo no sano = rojo aunque cumpla', [junk.level, junk.unhealthy], ['bad', ['bollería', 'zumo']]);
+    const dayPost = { slots: { DE: { groups: [{ g: 'FRUTA' }], training: true } } };
+    const slPost = { ENT: '20:00 Fuerza', DE: '21:15 Crema de arroz con un poco de miel, plátano' };
+    eq('progreso: miel en el post-entreno no penaliza', scoreDay(evaluateDay(dayPost, slPost, {}, true), slPost, 'past', h).rows.DE.unhealthy, []);
 
     eq('no sano: refresco y embutido', unhealthyItems('14:00 Bocadillo de chorizo. Bebida: coca cola'), ['embutido', 'refresco']);
     eq('no sano: versiones sin azúcar o sin alcohol no cuentan', ['Cocacola zero', 'Coca-cola cero', 'Cerveza 0,0', 'Cerveza 0', 'Tinto de verano 0', 'Cerveza sin alcohol', 'Macarrones con tomate frito', 'Corn flakes 0% azúcar', 'Café sin azúcar'].map(unhealthyItems), [[], [], [], [], [], [], [], [], []]);

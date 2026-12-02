@@ -1,7 +1,7 @@
 'use strict';
 
 // Cambia junto con ?v= en index.html y VERSION en sw.js.
-const APP_VERSION = 18;
+const APP_VERSION = 19;
 // Versión del script de Google que necesita esta app (solo cambia cuando cambia Code.gs).
 const SCRIPT_REQUIRED = 10;
 
@@ -825,6 +825,25 @@ function openSettings() {
 
 function readSettingsForm() {
   return { url: $('#urlInput').value.trim(), token: $('#tokenInput').value.trim() };
+}
+
+/** URL para el atajo del iPhone: misma clave de solo lectura que calcula el script. */
+async function reminderUrl() {
+  const { url, token } = state.settings;
+  if (!url || !token) throw new Error('Primero configura la URL y el token');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('aviso:' + token));
+  const key = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 20);
+  return `${url}${url.includes('?') ? '&' : '?'}action=aviso&key=${key}`;
+}
+
+async function copyReminderUrl() {
+  try {
+    const u = await reminderUrl();
+    await navigator.clipboard.writeText(u);
+    toast('URL del aviso copiada ✓');
+  } catch (err) {
+    toast(`Error: ${err.message}`);
+  }
 }
 
 async function testConnection() {
@@ -2273,6 +2292,7 @@ function init() {
   $('#editForm').addEventListener('submit', saveEditCell);
   $('#settingsForm').addEventListener('submit', saveSettings);
   $('#testBtn').addEventListener('click', testConnection);
+  $('#copyReminderBtn').addEventListener('click', copyReminderUrl);
   $('#clearQueueBtn').addEventListener('click', () => {
     if (!confirm('¿Descartar todo lo pendiente de enviar? No se podrá recuperar.')) return;
     state.queue = [];

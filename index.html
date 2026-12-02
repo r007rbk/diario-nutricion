@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
   <header class="topbar">
@@ -111,6 +111,11 @@
         <div class="actions">
           <button type="button" class="ghost" id="testBtn">Probar conexión</button>
           <button type="submit" class="primary">Guardar</button>
+        </div>
+        <div class="reminder-box">
+          <p class="hint"><b>🔔 Aviso de media mañana y merienda (Atajos)</b><br>
+            Copia esta URL y pégala en la acción «Obtener contenido de URL» de tu atajo. Solo sirve para leer si te falta una comida: no permite escribir en el diario. No compartas el atajo.</p>
+          <button type="button" class="ghost" id="copyReminderBtn">Copiar URL del aviso</button>
         </div>
         <details class="pending">
           <summary>Pendientes de enviar (<span id="pendingCount">0</span>)</summary>
@@ -321,7 +326,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="plan.js?v=18"></script>
-  <script src="app.js?v=18"></script>
+  <script src="plan.js?v=19"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

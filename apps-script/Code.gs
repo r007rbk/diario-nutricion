@@ -32,7 +32,7 @@ var SLOT_HEADERS = {
 };
 
 // Súbelo cada vez que cambies este archivo: la app lo muestra en Ajustes → Versión.
-var SCRIPT_VERSION = 11;
+var SCRIPT_VERSION = 12;
 
 var HEADER_ROW = 2;
 var FIRST_DAY_ROW = 3;
@@ -44,6 +44,8 @@ function doGet(e) {
   var p = e && e.parameter ? e.parameter : {};
   // Vuelta desde Strava tras autorizar (no lleva nuestro token: se valida con "state").
   if (p.state && (p.code || p.error) && !p.action) return stravaCallback_(p);
+  // Atajo del iPhone: ?action=aviso&key=… → texto del aviso, o vacío si no hace falta avisar.
+  if (p.action === 'aviso') return reminderText_(p);
   return handle_(p);
 }
 
@@ -889,6 +891,26 @@ function reminder_(ss, slot, date, hour) {
     // Si no se puede comprobar, mejor avisar igualmente.
     return { ok: true, avisar: 'si', slot: slot, titulo: '¿Has tomado ' + label + '?', mensaje: 'No he podido comprobar el diario (' + (err.message || err) + ').' };
   }
+}
+
+/**
+ * Clave de solo lectura para la URL del aviso: se deriva del API_TOKEN (no lo revela y no
+ * sirve para escribir). La app calcula la misma y monta la URL lista para copiar.
+ */
+function reminderKey_() {
+  var token = PropertiesService.getScriptProperties().getProperty('API_TOKEN') || '';
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'aviso:' + token, Utilities.Charset.UTF_8);
+  return bytes.map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('').slice(0, 20);
+}
+
+function reminderText_(p) {
+  var out;
+  if (!p.key || p.key !== reminderKey_()) out = 'Clave del aviso incorrecta: vuelve a copiar la URL desde la app.';
+  else {
+    var r = reminder_(ss_(), p.slot, p.date, p.hour);
+    out = r.avisar === 'si' ? r.titulo + '\n' + r.mensaje : '';
+  }
+  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.TEXT);
 }
 
 // ───────────────────────── Ayuda para instalar ─────────────────────────

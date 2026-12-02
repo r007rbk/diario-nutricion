@@ -395,3 +395,4 @@ code { font-size: 12px; background: var(--bg); padding: 1px 4px; border-radius: 
 .level-text { margin: 0; font-size: 15px; }
 .outside-tip { margin: -4px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 13px; background: color-mix(in srgb, var(--p-mid, #e2a93b) 18%, var(--card)); }
 .outside-tip[hidden] { display: none; }
+.reminder-box { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }

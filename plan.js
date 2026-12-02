@@ -184,7 +184,7 @@ const WEEKDAYS_UP = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABAD
 const TOKEN_GROUP = [
   [/^LACTEO/, 'LACTEO'], [/^FRUTA/, 'FRUTA'], [/^CHO/, 'CHO'], [/^FS\b/, 'FS'], [/^FRUTOS SECOS/, 'FS'],
   [/^VERDURA/, 'VERDURA'], [/^PESCADO/, 'PESCADO'], [/^LEGUMBRE/, 'LEGUMBRE'], [/^CARNE\b/, 'CARNE'], [/^HUEVO/, 'HUEVO'],
-  [/^HC\b/, 'CHO'], [/^HIDRATOS/, 'CHO']
+  [/^HC\b/, 'CHO'], [/^HIDRATOS/, 'CHO'], [/^AVENA/, 'CHO']
 ];
 // Si un trozo no empieza por un grupo ("Smoothie: un par de dátiles o un plátano…"), se busca fruta dentro.
 const FRUIT_IN_TEXT_RE = /\b(FRUTA|PLATANO|MANGO|DATIL)/;
@@ -215,6 +215,8 @@ function parseScheme(values) {
       let cell = String(values[r][colOf[d]] || '').trim();
       if (!cell) return;
       // En la fila de media mañana, los días de entreno por la mañana la celda es el post-entreno.
+      // Palabras partidas en dos líneas dentro de la celda ("Frutos\nsecos").
+      cell = cell.replace(/frutos\s*\n\s*secos/gi, 'Frutos secos');
       let slot = rowSlot;
       if (/^POST/.test(up(cell))) { slot = 'DE'; cell = cell.replace(/^[^:+]*?(entreno)\s*(\([^)]*\))?\s*:?\s*/i, ''); }
       const isPost = slot === 'DE';
@@ -435,7 +437,8 @@ function scoreDay(ev, slots, status, harvardFn) {
     const want = exp ? [...new Set(exp.groups.map(x => x.g))] : [];
     const have = new Set((ev.meals[row.key] && ev.meals[row.key].groups) || []);
     const menu = want.length ? want.filter(g => have.has(g)).length / want.length : 0;
-    const bad = unhealthyItems(text);
+    // Post-entreno: la nutricionista pide HC simple si ha habido series (crema de arroz con miel).
+    const bad = unhealthyItems(text).filter(x => !(row.key === 'DE' && x === 'azúcar'));
     let score;
     let harvard = null;
     if (row.harvard && harvardFn) {
