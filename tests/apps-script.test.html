@@ -233,6 +233,18 @@ function eq(name, got, want) {
   eq('uso reciente (30 días) en cada sugerencia', h.DES.items.every(r => r.length === 3 && typeof r[2] === 'number'), true);
   eq('agua es bebida en la comida', top('COM', 'bebidas', 3).some(b => /^agua$/i.test(b)), true);
 
+  // ── Aviso para el atajo del iPhone ──
+  {
+    const rem = (extra) => call({ action: 'reminder', ...extra });
+    const sat = rem({ date: '2026-11-14', slot: 'MER' });
+    eq('aviso: merienda sin registrar', [sat.avisar, /merienda/.test(sat.titulo), sat.mensaje.length > 10], ['si', true, true]);
+    eq('aviso: sin franja, antes de las 15:00 es la media mañana', rem({ date: '2026-11-14', hour: 12 }).slot, 'MM1');
+    eq('aviso: sin franja, por la tarde es la merienda', rem({ date: '2026-11-14', hour: 18 }).slot, 'MER');
+    call({ action: 'add', entries: [{ id: 'rem1', date: '2026-11-14', slot: 'MER', line: '18:30 Yogur con fresas' }] });
+    eq('aviso: ya registrada, no avisa', rem({ date: '2026-11-14', slot: 'MER' }).avisar, 'no');
+    eq('aviso: si no puede comprobarlo, avisa igualmente', rem({ date: '2031-01-01', slot: 'MM1' }).avisar, 'si');
+  }
+
   // ── Pasar ajustes de la hoja de prueba a la buena ──
   {
     const tabs = [];

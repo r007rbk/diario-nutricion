@@ -32,7 +32,7 @@ var SLOT_HEADERS = {
 };
 
 // Súbelo cada vez que cambies este archivo: la app lo muestra en Ajustes → Versión.
-var SCRIPT_VERSION = 10;
+var SCRIPT_VERSION = 11;
 
 var HEADER_ROW = 2;
 var FIRST_DAY_ROW = 3;
@@ -88,6 +88,8 @@ function handle_(req) {
         return json_(withLock_(function () { stravaMark_(req.id, req.status); return { ok: true }; }));
       case 'stravaDisconnect':
         return json_({ ok: true, strava: stravaDisconnect_() });
+      case 'reminder':
+        return json_(reminder_(ss, req.slot, req.date, req.hour));
       case 'setGroups':
         return json_(withLock_(function () { return setGroups_(req.key, req.groups); }));
       default:
@@ -182,8 +184,8 @@ function readMenu_(ss, date) {
 }
 
 var MENU_ROW_PREFIXES = [
-  ['DESAYUNO', 'DES'], ['MM1', 'MM1'], ['MM 1', 'MM1'], ['MM2', 'MM2'], ['MM 2', 'MM2'],
-  ['COMIDA', 'COM'], ['MERIENDA', 'MER'], ['CENA', 'CEN'], ['POST', 'DE'], ['PRE', 'AE'], ['DURANTE', 'DU']
+  ['DESAYUNO', 'DES'], ['MM1', 'MM1'], ['MM 1', 'MM1'], ['MM2', 'MM2'], ['MM 2', 'MM2'], ['MEDIA MANANA', 'MM1'],
+  ['COMIDA', 'COM'], ['ALMUERZO', 'COM'], ['MERIENDA', 'MER'], ['CENA', 'CEN'], ['POST', 'DE'], ['PRE', 'AE'], ['DURANTE', 'DU']
 ];
 var WEEKDAY_NAMES = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
 
@@ -847,6 +849,46 @@ function buildHistory(cells, todayIso) {
     });
   });
   return result;
+}
+
+// ───────────────────────── Avisos (atajo del iPhone) ─────────────────────────
+
+var REMINDER_LABELS = { DES: 'el desayuno', MM1: 'la media mañana', MM2: 'la media mañana', COM: 'la comida', MER: 'la merienda', CEN: 'la cena' };
+
+/**
+ * ¿Falta registrar una comida hoy? Lo usa un atajo del iPhone a horas fijas.
+ * slot: MM1, MER… Si no se indica, antes de las 15:00 es la media mañana y después la merienda.
+ * Devuelve { avisar: 'si'|'no', titulo, mensaje } con lo que pide el menú ideal.
+ */
+function reminder_(ss, slot, date, hour) {
+  var tz = ss.getSpreadsheetTimeZone();
+  var now = new Date();
+  var h = hour != null ? Number(hour) : Number(Utilities.formatDate(now, tz, 'H'));
+  slot = slot || (h < 15 ? 'MM1' : 'MER');
+  if (!REMINDER_LABELS[slot]) throw new Error('Franja desconocida: ' + slot);
+  date = date || Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+  var label = REMINDER_LABELS[slot];
+  try {
+    var day = readDay_(ss, date);
+    var plan = String((day.menu && day.menu[slot]) || '').trim();
+    var done = String(day.slots[slot] || '').trim();
+    // Días de entreno por la mañana, la media mañana del esquema es el post-entreno.
+    if (/^POST/.test(normalizeHeader(plan))) {
+      label = 'el post-entreno';
+      done = done || String(day.slots.DE || '').trim();
+      plan = plan.replace(/^[^:]*:\s*/, '');
+    }
+    if (done) return { ok: true, avisar: 'no', slot: slot, titulo: '', mensaje: '' };
+    plan = plan.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    return {
+      ok: true, avisar: 'si', slot: slot,
+      titulo: '¡Oyeee! Toca ' + label,
+      mensaje: (plan ? 'Hoy: ' + plan + '. ' : '') + 'No te la saltes y apúntala en el diario.'
+    };
+  } catch (err) {
+    // Si no se puede comprobar, mejor avisar igualmente.
+    return { ok: true, avisar: 'si', slot: slot, titulo: '¿Has tomado ' + label + '?', mensaje: 'No he podido comprobar el diario (' + (err.message || err) + ').' };
+  }
 }
 
 // ───────────────────────── Ayuda para instalar ─────────────────────────

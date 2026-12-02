@@ -519,13 +519,14 @@ const PROTEINS = ['PESCADO', 'CARNE', 'HUEVO', 'LEGUMBRE', 'PROT_NC'];
 const NUTRI = {
   nuts: /\b(nuez|nueces|avellanas?|almendras?)\b/,          // frutos secos preferidos
   banana: /\b(platanos?|bananas?)\b/,                       // plátano: solo días de entreno
-  blueFish: /\b(salmon|boquerone?s?|sardin\w*|atun)\b/,     // pescado azul: salmón, boquerones, sardinillas, atún
+  blueFish: /\b(salmon|boquerone?s?|sardin\w*)\b/,          // pescado azul: salmón, boquerones, sardinillas
   whiteFish: /\b(merluza|bacalao|rape|lubina|dorada|lenguado|gallo|pescadilla|rodaballo|besugo|panga|perca|abadejo|corvina)\b/,
   dinnerProteins: ['HUEVO', 'PESCADO'],                      // cenas: alternar huevo y pescado
   tubers: /\b(patatas?|boniatos?|batatas?|yuca|tuberculos?|vichyssoise)\b/,   // por la noche, mejor tubérculos que HC integral
   defaults: ['Nueces', 'Almendras', 'Avellanas', 'Salmón a la plancha', 'Boquerones', 'Sardinillas', 'Merluza a la plancha', 'Patata cocida', 'Boniato asado'],
   // Cenas que recomienda (diciembre 2026). Llevan su propio hidrato (patata o pan integral).
-  dinnerIdeas: ['Ensalada de pimiento rojo con patata y atún', 'Crema de verduras con 2 huevos duros y pan integral'],
+  dinnerIdeas: ['Ensalada de pimiento rojo con patata y boquerones', 'Ensalada de pimiento rojo con patata y sardinillas',
+    'Crema de verduras con 2 huevos duros y pan integral'],
   dinnerAvoid: /\b(yogur\w*|avena)\b/,                    // en la cena, nada de yogur con avena
   bikeDuring: { food: '1 guayaba', drinks: 'bebida isotónica, agua', note: 'por cada hora de bici' },
   // Productos de Mercadona recomendados, por comida en la que encajan.

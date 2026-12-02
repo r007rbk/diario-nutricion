@@ -1,7 +1,7 @@
 'use strict';
 
 // Cambia junto con ?v= en index.html y VERSION en sw.js.
-const APP_VERSION = 17;
+const APP_VERSION = 18;
 // Versión del script de Google que necesita esta app (solo cambia cuando cambia Code.gs).
 const SCRIPT_REQUIRED = 10;
 
@@ -1961,7 +1961,7 @@ function renderEat() {
       if (ctx.fishNote === 'blanco' && wanted.some(w => w.g === 'PESCADO')) tips.push('pescado blanco: merluza, bacalao, rape, lubina…');
       if (wanted.some(w => w.g === 'FS')) tips.push('frutos secos: nueces, avellanas o almendras');
       if (wanted.some(w => w.g === 'FRUTA')) tips.push(trainingDay ? 'hoy entrenas: el plátano va bien' : 'sin entreno: mejor otra fruta que el plátano');
-      if (slot === 'CEN') tips.push('cena: ensalada de pimiento rojo con patata y atún, o crema de verduras con 2 huevos duros y pan integral; nada de yogur con avena');
+      if (slot === 'CEN') tips.push('cena: ensalada de pimiento rojo con patata y boquerones o sardinillas, o crema de verduras con 2 huevos duros y pan integral; nada de yogur con avena');
       if (['COM', 'CEN'].includes(slot)) tips.push('si comes fuera, para en un 7 de 10');
       if (slot === 'CEN' && dinnerPrefer) tips.push(`ayer cenaste ${dinnerPrefer === 'PESCADO' ? 'huevo' : 'pescado'}: hoy toca ${dinnerPrefer === 'PESCADO' ? 'pescado' : 'huevo'}`);
       if (tips.length) {
