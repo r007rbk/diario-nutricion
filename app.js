@@ -1,7 +1,7 @@
 'use strict';
 
 // Cambia junto con ?v= en index.html y VERSION en sw.js.
-const APP_VERSION = 16;
+const APP_VERSION = 17;
 // Versión del script de Google que necesita esta app (solo cambia cuando cambia Code.gs).
 const SCRIPT_REQUIRED = 10;
 
@@ -742,6 +742,9 @@ function updateLine() {
   lt.style.height = Math.min(lt.scrollHeight + 2, 96) + 'px';
   if (slot.kind === 'food') applyHarvardAuto();
   if (slot.kind === 'food') renderHarvard();
+  // Comida o cena fuera de casa: recordatorio de no llenarse (7 de 10).
+  const place = keyOf(form.place || '');
+  $('#outsideTip').hidden = !(['COM', 'CEN'].includes(slot.key) && place && !/^en casa$|oficina|trabajo|^casa$/.test(place));
   const favs = store.get('fav:' + slot.key, []);
   const favText = slot.kind === 'food' ? clean($('#foodText').value) : '';
   $('#favBtn').hidden = slot.kind !== 'food';
@@ -1843,6 +1846,7 @@ function mealCandidates(slotKey) {
   ((h.ALL || {}).items || []).slice(0, 150).forEach(r => add(r[0], false));
   NUTRI.defaults.forEach(t => add(t, false));   // lo que recomienda la nutricionista, aunque no esté en el histórico
   productsFor(slotKey).forEach(t => add(t, false, true));   // productos de Mercadona recomendados
+  if (slotKey === 'CEN') NUTRI.dinnerIdeas.forEach(t => add(t, true));   // cenas que recomienda la nutricionista
   // Propuestas cortas y realistas: nada de ensaladas de seis ingredientes ni platos de restaurante.
   return texts
     .filter(c => c.text.length <= 60 && listOf(c.text).length <= 3)
@@ -1957,7 +1961,8 @@ function renderEat() {
       if (ctx.fishNote === 'blanco' && wanted.some(w => w.g === 'PESCADO')) tips.push('pescado blanco: merluza, bacalao, rape, lubina…');
       if (wanted.some(w => w.g === 'FS')) tips.push('frutos secos: nueces, avellanas o almendras');
       if (wanted.some(w => w.g === 'FRUTA')) tips.push(trainingDay ? 'hoy entrenas: el plátano va bien' : 'sin entreno: mejor otra fruta que el plátano');
-      if (slot === 'CEN' && wanted.some(w => w.g === 'CHO')) tips.push('por la noche, mejor tubérculos (patata, boniato) que cereal integral');
+      if (slot === 'CEN') tips.push('cena: ensalada de pimiento rojo con patata y atún, o crema de verduras con 2 huevos duros y pan integral; nada de yogur con avena');
+      if (['COM', 'CEN'].includes(slot)) tips.push('si comes fuera, para en un 7 de 10');
       if (slot === 'CEN' && dinnerPrefer) tips.push(`ayer cenaste ${dinnerPrefer === 'PESCADO' ? 'huevo' : 'pescado'}: hoy toca ${dinnerPrefer === 'PESCADO' ? 'pescado' : 'huevo'}`);
       if (tips.length) {
         const m = document.createElement('p');

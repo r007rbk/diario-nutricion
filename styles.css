@@ -393,3 +393,5 @@ code { font-size: 12px; background: var(--bg); padding: 1px 4px; border-radius: 
 .pcell.manual::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #fff; opacity: .9; }
 .pgrid.year .pcell.manual::after { width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px; }
 .level-text { margin: 0; font-size: 15px; }
+.outside-tip { margin: -4px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 13px; background: color-mix(in srgb, var(--p-mid, #e2a93b) 18%, var(--card)); }
+.outside-tip[hidden] { display: none; }

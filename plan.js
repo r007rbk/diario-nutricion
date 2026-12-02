@@ -519,11 +519,14 @@ const PROTEINS = ['PESCADO', 'CARNE', 'HUEVO', 'LEGUMBRE', 'PROT_NC'];
 const NUTRI = {
   nuts: /\b(nuez|nueces|avellanas?|almendras?)\b/,          // frutos secos preferidos
   banana: /\b(platanos?|bananas?)\b/,                       // plátano: solo días de entreno
-  blueFish: /\b(salmon|boquerone?s?|sardin\w*)\b/,          // pescado azul: salmón, boquerones, sardinillas
+  blueFish: /\b(salmon|boquerone?s?|sardin\w*|atun)\b/,     // pescado azul: salmón, boquerones, sardinillas, atún
   whiteFish: /\b(merluza|bacalao|rape|lubina|dorada|lenguado|gallo|pescadilla|rodaballo|besugo|panga|perca|abadejo|corvina)\b/,
   dinnerProteins: ['HUEVO', 'PESCADO'],                      // cenas: alternar huevo y pescado
   tubers: /\b(patatas?|boniatos?|batatas?|yuca|tuberculos?|vichyssoise)\b/,   // por la noche, mejor tubérculos que HC integral
   defaults: ['Nueces', 'Almendras', 'Avellanas', 'Salmón a la plancha', 'Boquerones', 'Sardinillas', 'Merluza a la plancha', 'Patata cocida', 'Boniato asado'],
+  // Cenas que recomienda (diciembre 2026). Llevan su propio hidrato (patata o pan integral).
+  dinnerIdeas: ['Ensalada de pimiento rojo con patata y atún', 'Crema de verduras con 2 huevos duros y pan integral'],
+  dinnerAvoid: /\b(yogur\w*|avena)\b/,                    // en la cena, nada de yogur con avena
   bikeDuring: { food: '1 guayaba', drinks: 'bebida isotónica, agua', note: 'por cada hora de bici' },
   // Productos de Mercadona recomendados, por comida en la que encajan.
   products: [
@@ -561,6 +564,8 @@ function applyNutriPrefs(cands, ctx) {
       if (ctx.fishNote === 'blanco') bonus += NUTRI.whiteFish.test(t) ? 1 : NUTRI.blueFish.test(t) ? -0.8 : -0.3;
     }
     if (ctx.slot === 'CEN') {
+      if (NUTRI.dinnerAvoid.test(t)) return null;
+      const idea = NUTRI.dinnerIdeas.some(x => normText(x) === t);
       // En la cena, solo la proteína que pide el menú ideal (huevo o pescado, alternando; carne si la pide).
       // Si no pide ninguna, huevo o pescado.
       const neededProt = PROTEINS.filter(g => g !== 'PROT_NC' && ctx.needed && ctx.needed.has(g));
@@ -568,7 +573,9 @@ function applyNutriPrefs(cands, ctx) {
       if (c.groups.some(g => PROTEINS.includes(g) && g !== 'PROT_NC' && !allowed.includes(g))) return null;
       if (ctx.dinnerPrefer && c.groups.includes(ctx.dinnerPrefer)) bonus += 0.7;
       // Por la noche, hidratos de tubérculos (patata, boniato…), no cereal; siempre hay alguno en NUTRI.defaults.
-      if (c.groups.includes('CHO')) { if (!NUTRI.tubers.test(t)) return null; bonus += 0.5; }
+      // Las cenas recomendadas valen tal cual (la crema lleva pan integral) y van primero.
+      if (idea) bonus += 1.5;
+      else if (c.groups.includes('CHO')) { if (!NUTRI.tubers.test(t)) return null; bonus += 0.5; }
     }
     return { ...c, bonus };
   }).filter(Boolean);

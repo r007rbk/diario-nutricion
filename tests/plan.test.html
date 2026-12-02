@@ -204,7 +204,8 @@ const groups = t => classifyMeal(t).groups;
     eq('nutri: frutos secos preferidos y sin plátano sin entreno', first([{ g: 'FS' }, { g: 'FRUTA' }], mm, { slot: 'MM1', trainingDay: false }).sort(), ['Manzana', 'Nueces']);
     eq('nutri: plátano los días de entreno', first([{ g: 'FRUTA' }], C(['Manzana', 'Plátano']), { slot: 'MER', trainingDay: true }), ['Plátano']);
     eq('nutri: sin entreno nunca plátano', applyNutriPrefs(C(['Plátano', 'Manzana']), { slot: 'MER', trainingDay: false }).map(c => c.text), ['Manzana']);
-    const fish = C(['Merluza a la plancha', 'Atún a la plancha', 'Boquerones']);
+    const fish = C(['Merluza a la plancha', 'Bacalao al horno', 'Boquerones']);
+    eq('nutri: el atún también cuenta como azul', NUTRI.blueFish.test(normText('Atún al natural')), true);
     eq('nutri: pescado azul = salmón, boquerones, sardinillas', first([{ g: 'PESCADO' }], fish, { slot: 'COM', fishNote: 'azul' }), ['Boquerones']);
     eq('nutri: pescado blanco', first([{ g: 'PESCADO' }], fish, { slot: 'CEN', fishNote: 'blanco' }), ['Merluza a la plancha']);
     const dinner = C(['Pollo a la plancha', 'Tortilla francesa', 'Salmón a la plancha', 'Arroz integral', 'Patata cocida']);
@@ -216,6 +217,10 @@ const groups = t => classifyMeal(t).groups;
     eq('mercadona: todos los productos se reconocen', NUTRI.products.filter(([t]) => !classifyMeal(t).groups.length).map(([t]) => t), []);
     eq('mercadona: cena solo con productos = verdura + tubérculo + pescado azul', first([{ g: 'VERDURA' }, { g: 'CHO' }, { g: 'PESCADO' }], prods('CEN'), { slot: 'CEN', fishNote: 'azul', needed: new Set(['VERDURA', 'CHO', 'PESCADO']) }).every(t => !/integral|noodles|pasta/i.test(t)), true);
     eq('mercadona: desayuno integral', productsFor('DES').every(t => /integral|weetabix|espelta|avena/i.test(t)), true);
+    const cen = C(['Yogur con avena y fruta', 'Tortilla francesa', 'Patata cocida', 'Verdura micro 3 vegetales']).concat(NUTRI.dinnerIdeas.map(t => ({ text: t, combo: true, groups: classifyMeal(t).groups })));
+    eq('nutri: en la cena nada de yogur con avena', applyNutriPrefs(cen, { slot: 'CEN', needed: new Set(['HUEVO']) }).some(c => /yogur/i.test(c.text)), false);
+    eq('nutri: cena de huevo → crema de verduras con 2 huevos duros y pan integral', first([{ g: 'VERDURA' }, { g: 'CHO' }, { g: 'HUEVO' }], cen, { slot: 'CEN', needed: new Set(['VERDURA', 'CHO', 'HUEVO']) }), ['Crema de verduras con 2 huevos duros y pan integral']);
+    eq('nutri: cena de pescado azul → ensalada de pimiento rojo con patata y atún', first([{ g: 'VERDURA' }, { g: 'CHO' }, { g: 'PESCADO' }], cen, { slot: 'CEN', fishNote: 'azul', needed: new Set(['VERDURA', 'CHO', 'PESCADO']) }), ['Ensalada de pimiento rojo con patata y atún']);
     eq('nutri: a mediodía no cambia el cereal', first([{ g: 'CHO' }], C(['Arroz integral', 'Patata cocida']), { slot: 'COM' }), ['Arroz integral']);
   }
 
