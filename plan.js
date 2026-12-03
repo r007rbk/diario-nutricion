@@ -642,6 +642,116 @@ function proposeMeals(needs, candidates, count = 5, maxParts = 4) {
   return proposals;
 }
 
+// ───────────── Ingredientes a evitar o limitar (lista de la nutricionista) ─────────────
+// Cada grupo tiene palabras (sobre texto sin acentos y en minúsculas) y números E.
+// bad = evitar; limit = limitar; info = solo aviso (no cambia el veredicto).
+const INGREDIENT_GROUPS = [
+  { key: 'azucar', label: 'Azúcares añadidos', level: 'bad', words: [
+    [/\b(azucar(es)?( (blanco|moreno|invertido|de cana))?|sugar)\b/, 'azúcar'],
+    [/\b(jarabes?|syrup)\b( de (glucosa|fructosa|maiz|glucosa y fructosa|glucosa-fructosa|agave|arroz))?/, 'jarabe'],
+    [/\bsirope( de (maiz|agave|arce))?\b/, 'sirope'],
+    [/\b(fructosa|dextrosa|maltosa|maltodextrina|melaza|dextrose|maltodextrin)\b/, null],
+    [/\b(glucosa|glucose)\b/, 'glucosa'],
+    [/\b(concentrado de zumos?|zumos? concentrados?)\b/, 'concentrado de zumo'],
+    [/\bcaramelo\b/, 'caramelo'],
+    [/\bnectar(es)?\b/, 'néctar']
+  ] },
+  { key: 'grasa', label: 'Grasas de mala calidad', level: 'limit', words: [
+    [/\b(parcialmente )?hidrogenad[oa]s?\b|\bhydrogenated\b/, 'grasa hidrogenada', 'bad'],
+    [/\bshortening\b/, 'shortening', 'bad'],
+    [/\bmargarinas?\b/, 'margarina'],
+    [/\baceites? (refinados? )?de (girasol|soja|soya|maiz|algodon|palma|palmiste|colza)\b|\b(sunflower|palm|soybean|rapeseed) oil\b/, null],
+    [/\b(aceites?|grasas?) vegetal(es)?\b/, 'aceite o grasa vegetal sin especificar'],
+    [/\bgrasas? de palma\b/, 'grasa de palma']
+  ] },
+  { key: 'harina', label: 'Harinas y almidones refinados', level: 'limit', words: [
+    [/\b(harina|semola)( de trigo( duro| blando)?)?\b|\bwheat flour\b/, null, null, /integral|wholemeal|whole ?grain|garbanzo|lenteja|guisante|soja|almendra|avena|centeno integral|legumbre/],
+    [/\balmidon(es)?( de (maiz|patata|trigo|arroz|tapioca))? modificados?\b|\bmodified starch\b/, 'almidón modificado'],
+    [/\b(fecula|almidon) de (maiz|patata|tapioca|trigo|arroz)\b/, null]
+  ] },
+  { key: 'sabor', label: 'Potenciadores del sabor y aditivos', level: 'limit', words: [
+    [/\bglutamato( monosodico)?\b|\bmonosodium glutamate\b/, 'glutamato', 'bad'],
+    [/\bpotenciador(es)? del sabor\b/, 'potenciador del sabor', 'bad'],
+    [/\bextracto de levadura\b|\byeast extract\b/, 'extracto de levadura'],
+    [/\b(aromas?|saborizantes?) artificial(es)?\b|\bsaborizantes?\b|\bidentico al natural\b/, 'aroma o saborizante artificial'],
+    [/\bcolorantes? artificial(es)?\b/, 'colorante artificial', 'bad']
+  ] },
+  { key: 'edulcorante', label: 'Edulcorantes', level: 'bad', words: [
+    [/\b(aspartamo|aspartame|sucralosa|sucralose|acesulfamo( k| de potasio)?|acesulfame( k)?|sacarina|ciclamato|neotamo|neotame|eritritol|erythritol|xilitol|xylitol|lactitol|manitol|sorbitol|maltitol|isomalt|glucosidos de esteviol|estevia|stevia)\b/, null],
+    [/\bedulcorantes?\b/, 'edulcorante']
+  ] },
+  { key: 'emulgente', label: 'Emulgentes y estabilizantes', level: 'limit', words: [
+    [/\bcarboximetilcelulosa\b/, null],
+    [/\bpolisorbato( 80)?\b/, null],
+    [/\b(carragenanos?|carrageninas?|carrageenan)\b/, 'carragenanos'],
+    [/\bmono ?y ?digliceridos\b/, 'mono y diglicéridos']
+  ] },
+  { key: 'lecitina', label: 'Lecitinas (solo si hay mucha)', level: 'info', words: [
+    [/\blecitinas?\b|\blecithins?\b/, 'lecitina']
+  ] },
+  { key: 'carnico', label: 'Conservantes de procesados cárnicos', level: 'limit', words: [
+    [/\b(nitritos?|nitratos?)( de (sodio|potasio))?\b|\bnitrite\b/, 'nitritos o nitratos', 'bad'],
+    [/\b(poli|di|tri)?fosfatos?\b/, 'fosfatos'],
+    [/\b(sulfitos?|metabisulfito|disulfito|anhidrido sulfuroso|bisulfito)\b/, 'sulfitos']
+  ] }
+];
+
+/** Grupo de un aditivo E (número y letra), o null si no está en la lista. */
+function additiveGroup(num, suffix = '') {
+  const n = Number(num);
+  if (n >= 100 && n <= 199) return { key: 'sabor', term: `E${n}${suffix} (colorante)`, level: 'bad' };
+  if (n >= 620 && n <= 625) return { key: 'sabor', term: `E${n} (glutamato)`, level: 'bad' };
+  if ([420, 421, 950, 951, 952, 953, 954, 955, 957, 959, 960, 961, 962, 964, 965, 966, 967, 968, 969].includes(n)) return { key: 'edulcorante', term: `E${n}${suffix}`, level: 'bad' };
+  if ([407, 433, 466, 471].includes(n)) return { key: 'emulgente', term: `E${n}${suffix}`, level: 'limit' };
+  if (n === 322) return { key: 'lecitina', term: 'E322', level: 'info' };
+  if (n >= 249 && n <= 252) return { key: 'carnico', term: `E${n} (nitritos/nitratos)`, level: 'bad' };
+  if ((n >= 338 && n <= 343) || (n >= 450 && n <= 452)) return { key: 'carnico', term: `E${n}${suffix} (fosfatos)`, level: 'limit' };
+  if (n >= 220 && n <= 228) return { key: 'carnico', term: `E${n} (sulfitos)`, level: 'limit' };
+  if (n >= 1404 && n <= 1452) return { key: 'harina', term: `E${n} (almidón modificado)`, level: 'limit' };
+  return null;
+}
+
+/**
+ * Revisa los ingredientes de un producto contra la lista de la nutricionista.
+ * text: lista de ingredientes; additives: etiquetas de Open Food Facts (['en:e471', …]).
+ * → { verdict: 'ok'|'warn'|'bad'|'unknown', hits: [{key, label, level, terms}] }
+ */
+function analyzeIngredients(text, additives = []) {
+  const raw = String(text || '');
+  if (!raw.trim() && !additives.length) return { verdict: 'unknown', hits: [] };
+  const t = normText(raw)
+    .replace(/\bsin azucar(es)? anadid[oa]s?\b|\bazucar(es)? (naturalmente )?presentes?( de forma natural)?( en [a-z ]+)?\b|\bcontiene azucar(es)? natural(es)?\b/g, ' ')
+    .replace(/\bsin (gluten|lactosa|edulcorantes?|conservantes?|colorantes?|aceite de palma)\b/g, ' ');
+  // Trozos de la lista (para "harina de trigo integral" no contar como refinada).
+  const items = t.split(/[,;()\[\]:.]| y (?=harina|semola)/).map(s => s.trim()).filter(Boolean);
+  const found = new Map();
+  const add = (key, term, level) => {
+    const g = INGREDIENT_GROUPS.find(x => x.key === key);
+    if (!found.has(key)) found.set(key, { key, label: g.label, level: 'info', terms: [] });
+    const h = found.get(key);
+    if (!h.terms.includes(term)) h.terms.push(term);
+    const rank = { info: 0, limit: 1, bad: 2 };
+    if (rank[level] > rank[h.level]) h.level = level;
+  };
+  INGREDIENT_GROUPS.forEach(g => g.words.forEach(([re, name, level, unless]) => {
+    items.forEach(item => {
+      const m = item.match(re);
+      if (!m || (unless && unless.test(item))) return;
+      add(g.key, name || m[0], level || g.level);
+    });
+  }));
+  // Números E, en el texto y en las etiquetas de Open Food Facts.
+  const eNums = [...t.matchAll(/\be[\s-]?(\d{3,4})\s?([a-z])?\b/g)].map(m => [m[1], m[2] || ''])
+    .concat(additives.map(a => String(a).match(/e(\d{3,4})([a-z])?/i)).filter(Boolean).map(m => [m[1], (m[2] || '').toLowerCase()]));
+  eNums.forEach(([n, s]) => { const a = additiveGroup(n, s); if (a) add(a.key, a.term, a.level); });
+  const hits = [...found.values()];
+  const counted = hits.filter(h => h.level !== 'info');
+  const verdict = counted.some(h => h.level === 'bad') || counted.length >= 3 ? 'bad' : counted.length ? 'warn' : 'ok';
+  const order = { bad: 0, limit: 1, info: 2 };
+  hits.sort((a, b) => order[a.level] - order[b.level]);
+  return { verdict, hits, noText: !raw.trim() };
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { GROUPS, WEEKLY_GROUPS, proposeMeals, setCustomDictionary, dictionaryWords, classifyMeal, classifyByDictionary, parseScheme, evaluateDay, evaluateWeek, suggestGroups, mondayOf, pieceKey };
+  module.exports = { GROUPS, WEEKLY_GROUPS, proposeMeals, setCustomDictionary, dictionaryWords, classifyMeal, classifyByDictionary, parseScheme, evaluateDay, evaluateWeek, suggestGroups, mondayOf, pieceKey, analyzeIngredients };
 }

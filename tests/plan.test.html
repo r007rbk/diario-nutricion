@@ -229,6 +229,30 @@ const groups = t => classifyMeal(t).groups;
     eq('nutri: a mediodía no cambia el cereal', first([{ g: 'CHO' }], C(['Arroz integral', 'Patata cocida']), { slot: 'COM' }), ['Arroz integral']);
   }
 
+  // ── Ingredientes a evitar (lista de la nutricionista) ──
+  {
+    const A = (t, x) => analyzeIngredients(t, x);
+    const keys = r => r.hits.map(h => h.key);
+    const nutella = A('AZÚCAR, ACEITE VEGETAL, AVELLANAS (13%), LECHE DESCREMADA EN POLVO (8,7%), EMULSIONANTE: LECITINA, SABORIZANTE IDENTICO AL NATURAL: VAINILLINA');
+    eq('ingr: crema de cacao = mal', nutella.verdict, 'bad');
+    eq('ingr: crema de cacao, grupos', keys(nutella), ['azucar', 'grasa', 'sabor', 'lecitina']);
+    eq('ingr: pan integral con AOVE = bien', A('Harina de trigo integral (60%), agua, aceite de oliva virgen extra, sal, levadura').verdict, 'ok');
+    eq('ingr: harina de trigo sin "integral" = refinada', keys(A('Harina de trigo, agua, sal, levadura, harina de centeno integral')), ['harina']);
+    eq('ingr: harina refinada sola = regular', A('Harina de trigo, agua, sal, levadura').verdict, 'warn');
+    eq('ingr: "sin azúcares añadidos" no cuenta', A('Garbanzos, agua, sal. Sin azúcares añadidos. Contiene azúcares naturalmente presentes').verdict, 'ok');
+    const fiambre = A('Carne de cerdo, sal, dextrosa, conservadores: E-250, E-252, antioxidante: E-301');
+    eq('ingr: fiambre con nitritos = mal', fiambre.verdict, 'bad');
+    eq('ingr: fiambre, grupos', keys(fiambre), ['azucar', 'carnico']);
+    eq('ingr: E407 y sucralosa', keys(A('Leche, nata, E407, edulcorante (sucralosa)')), ['edulcorante', 'emulgente']);
+    eq('ingr: solo etiquetas de aditivos', keys(A('', ['en:e471', 'en:e150d'])), ['sabor', 'emulgente']);
+    eq('ingr: sin datos', A('').verdict, 'unknown');
+    eq('ingr: solo lecitina = bien (aviso)', A('Chocolate negro 85%: pasta de cacao, cacao desgrasado, manteca de cacao, lecitina de soja').verdict, 'ok');
+    eq('ingr: aceite de girasol = limitar', A('Patata, aceite de girasol, sal').hits[0].terms, ['aceite de girasol']);
+    eq('ingr: jarabe de glucosa y fructosa', A('Agua, jarabe de glucosa y fructosa, aroma').hits[0].terms.includes('jarabe'), true);
+    eq('ingr: tres grupos de "limitar" = mal', A('Harina de trigo, aceite de palma, extracto de levadura').verdict, 'bad');
+    eq('ingr: E-1422 almidón modificado', keys(A('Yogur, E-1422')), ['harina']);
+  }
+
   document.getElementById('out').textContent = results.join('\n');
 })().catch(e => { document.getElementById('out').textContent = 'ERROR ' + e.stack; });
 </script>

@@ -1,7 +1,7 @@
 // Guarda la app en el móvil para que abra sin conexión.
 // Sube VERSION cada vez que cambies un archivo de la app.
-const VERSION = 'diario-v19';
-const FILES = ['./', 'index.html', 'styles.css?v=19', 'plan.js?v=19', 'app.js?v=19', 'manifest.webmanifest',
+const VERSION = 'diario-v20';
+const FILES = ['./', 'index.html', 'styles.css?v=20', 'plan.js?v=20', 'app.js?v=20', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -1,7 +1,7 @@
 'use strict';
 
 // Cambia junto con ?v= en index.html y VERSION en sw.js.
-const APP_VERSION = 19;
+const APP_VERSION = 20;
 // Versión del script de Google que necesita esta app (solo cambia cuando cambia Code.gs).
 const SCRIPT_REQUIRED = 10;
 
@@ -1881,6 +1881,9 @@ function renderEat() {
   const done = $('#eatDone');
   cards.innerHTML = '';
   done.innerHTML = '';
+  const xt = xmasTip(state.date);
+  $('#xmasTip').textContent = xt;
+  $('#xmasTip').hidden = !xt;
   if (!currentScheme()) {
     $('#eatIntro').textContent = state.settings.url ? 'Cargando tu menú ideal…' : 'Configura la conexión en Ajustes.';
     return;
@@ -2186,6 +2189,205 @@ async function disconnectStrava() {
   }
 }
 
+// ───────────────────────── Revisar un producto ─────────────────────────
+// Código de barras (cámara, foto o a mano) → Open Food Facts → lista de la nutricionista.
+
+const ZXING_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+const ZXING_SRI = 'sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB';
+const OFF_URL = 'https://world.openfoodfacts.org/api/v2/product/';
+const scan = { reader: null, zxing: null };
+
+function loadZxing() {
+  if (window.ZXing) return Promise.resolve(window.ZXing);
+  if (!scan.zxing) {
+    scan.zxing = new Promise((ok, ko) => {
+      const s = document.createElement('script');
+      s.src = ZXING_URL;
+      s.integrity = ZXING_SRI;
+      s.crossOrigin = 'anonymous';
+      s.onload = () => ok(window.ZXing);
+      s.onerror = () => { scan.zxing = null; s.remove(); ko(new Error('No se pudo cargar el lector de códigos. ¿Hay conexión?')); };
+      document.head.appendChild(s);
+    });
+  }
+  return scan.zxing;
+}
+
+async function barcodeReader(tryHarder) {
+  const Z = await loadZxing();
+  const hints = new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E]);
+  if (tryHarder) hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  return new Z.BrowserMultiFormatReader(hints);
+}
+
+function openScan() {
+  $('#scanResult').innerHTML = '';
+  $('#scanCode').value = '';
+  $('#scanIngr').value = '';
+  $('#scanManual').open = false;
+  $('#scanSheet').showModal();
+}
+
+function stopScan() {
+  if (scan.reader) { try { scan.reader.reset(); } catch (e) { /* ya parado */ } scan.reader = null; }
+  $('#scanVideoBox').hidden = true;
+}
+
+async function scanWithCamera() {
+  stopScan();
+  scanMessage('unknown', 'Abriendo la cámara…');
+  try {
+    const reader = await barcodeReader(false);
+    scan.reader = reader;
+    $('#scanVideoBox').hidden = false;
+    await reader.decodeFromConstraints({ audio: false, video: { facingMode: 'environment' } }, $('#scanVideo'), res => {
+      if (!res || scan.reader !== reader) return;
+      stopScan();
+      if (navigator.vibrate) navigator.vibrate(60);
+      lookupBarcode(res.getText());
+    });
+    $('#scanResult').innerHTML = '';
+  } catch (e) {
+    stopScan();
+    scanMessage('unknown', e && e.name === 'NotAllowedError'
+      ? 'Sin permiso para usar la cámara. Prueba con "Foto del código" o escribe el número.'
+      : (e && e.message) || 'No se pudo abrir la cámara.');
+  }
+}
+
+async function scanFromPhoto(file) {
+  if (!file) return;
+  stopScan();
+  scanMessage('unknown', 'Leyendo la foto…');
+  const url = URL.createObjectURL(file);
+  try {
+    const reader = await barcodeReader(true);
+    const res = await reader.decodeFromImageUrl(url);
+    lookupBarcode(res.getText());
+  } catch (e) {
+    scanMessage('unknown', /cargar el lector/.test(e && e.message) ? e.message
+      : 'No he podido leer el código en la foto. Acércate más, con buena luz, o escribe el número.');
+  } finally {
+    URL.revokeObjectURL(url);
+    $('#scanPhoto').value = '';
+  }
+}
+
+async function lookupBarcode(raw) {
+  const code = String(raw || '').replace(/\D/g, '');
+  if (code.length < 8) { scanMessage('unknown', 'El código tiene 8 o 13 cifras (los números bajo las barras).'); return; }
+  $('#scanCode').value = code;
+  scanMessage('unknown', `Buscando ${code}…`);
+  let product = null;
+  try {
+    const fields = 'product_name,product_name_es,brands,ingredients_text_es,ingredients_text,additives_tags,image_front_small_url';
+    const res = await fetch(`${OFF_URL}${code}.json?fields=${fields}`);
+    const j = await res.json().catch(() => ({}));
+    product = j && j.status === 1 ? j.product : null;
+  } catch (e) {
+    scanMessage('unknown', 'Sin conexión: no puedo buscar el producto. Puedes pegar los ingredientes abajo.');
+    $('#scanManual').open = true;
+    return;
+  }
+  if (!product) {
+    scanMessage('unknown', `No encuentro el ${code} en Open Food Facts. Escribe o pega los ingredientes de la etiqueta abajo.`);
+    $('#scanManual').open = true;
+    return;
+  }
+  const esText = product.ingredients_text_es || '';
+  const text = esText || product.ingredients_text || '';
+  renderScanResult({
+    name: product.product_name_es || product.product_name || `Producto ${code}`,
+    brands: product.brands || '',
+    img: product.image_front_small_url || '',
+    text,
+    otherLang: !esText && !!text,
+    result: analyzeIngredients(text, product.additives_tags || [])
+  });
+  if (!text) $('#scanManual').open = true;
+}
+
+function reviewTypedIngredients() {
+  const text = $('#scanIngr').value.trim();
+  if (!text) { toast('Escribe o pega los ingredientes'); return; }
+  renderScanResult({ name: 'Ingredientes escritos', brands: '', img: '', text, result: analyzeIngredients(text) });
+}
+
+const SCAN_VERDICT = {
+  ok: '✅ Bien: nada de la lista a evitar',
+  warn: '⚠️ Con moderación: tiene algo a limitar',
+  bad: '❌ Mejor evitarlo',
+  unknown: '❓ Sin lista de ingredientes: revisa la etiqueta'
+};
+const SCAN_LEVEL = { bad: 'EVITAR', limit: 'LIMITAR', info: 'OJO' };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function scanMessage(kind, text) {
+  const box = $('#scanResult');
+  box.innerHTML = '';
+  box.appendChild(el('p', `scan-verdict ${kind}`, text));
+}
+
+function renderScanResult({ name, brands, img, text, otherLang, result }) {
+  const box = $('#scanResult');
+  box.innerHTML = '';
+  const head = el('div', 'scan-prod');
+  if (img) { const i = el('img'); i.src = img; i.alt = ''; head.appendChild(i); }
+  const t = el('div');
+  t.appendChild(el('b', null, name));
+  if (brands) t.appendChild(el('span', null, brands));
+  head.appendChild(t);
+  box.appendChild(head);
+  box.appendChild(el('p', `scan-verdict ${result.verdict}`, SCAN_VERDICT[result.verdict]));
+  if (result.hits.length) {
+    const ul = el('ul', 'scan-hits');
+    result.hits.forEach(h => {
+      const li = el('li', h.level);
+      li.appendChild(el('span', 'lv', SCAN_LEVEL[h.level]));
+      li.appendChild(document.createTextNode(h.label));
+      li.appendChild(el('small', null, h.terms.join(', ')));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+  if (result.noText && result.hits.length) box.appendChild(el('p', 'hint', 'Solo conozco sus aditivos: falta la lista de ingredientes. Revisa la etiqueta (azúcares, harinas, aceites).'));
+  if (otherLang) box.appendChild(el('p', 'hint', 'Los ingredientes están en otro idioma: puede que se escape algo. Revisa la etiqueta.'));
+  if (text) {
+    const d = el('details', 'scan-ingr');
+    d.appendChild(el('summary', null, 'Ingredientes'));
+    d.appendChild(el('p', null, text));
+    box.appendChild(d);
+  }
+}
+
+// Consejos de Navidad de la nutricionista (del 1 de diciembre al 6 de enero).
+const XMAS_TIPS = [
+  'No te saltes comidas "para compensar": llegarías a la comida especial con más hambre y ansiedad.',
+  'Aprovecha entrantes que no comes a diario: marisco, cardo, sopas de verduras, setas o queso.',
+  'Come con consciencia: no hace falta dejar el plato reluciente. Para en un 7 de 10.',
+  'No te olvides de la fruta y la verdura estos días.',
+  'Limita el alcohol y prioriza el agua.',
+  'Ten opciones rápidas: conservas, bolsas de ensalada o platos en el congelador.',
+  'Muévete aunque no haya gym ni bici: pasea, sube escaleras, juega un partido…',
+  'Con muchos eventos, en la mayoría elige algo sano: ensalada con pescado a la plancha y pan integral.',
+  '2 o 3 comidas especiales no pasan nada: flexibilidad y sin culpa.'
+];
+
+function xmasTip(iso) {
+  const d = parseIso(iso);
+  const m = d.getMonth();
+  if (!(m === 11 || (m === 0 && d.getDate() <= 6))) return '';
+  const n = Math.floor(d.getTime() / 86400000);
+  return `🎄 ${XMAS_TIPS[n % XMAS_TIPS.length]}`;
+}
+
 // ───────────────────────── Arranque ─────────────────────────
 
 function init() {
@@ -2289,6 +2491,13 @@ function init() {
   });
   $('#entryForm').addEventListener('submit', saveEntry);
   $('#editCellBtn').addEventListener('click', openEditCell);
+  $('#scanOpen').addEventListener('click', openScan);
+  $('#scanCamBtn').addEventListener('click', scanWithCamera);
+  $('#scanPhoto').addEventListener('change', e => scanFromPhoto(e.target.files[0]));
+  $('#scanCodeBtn').addEventListener('click', () => lookupBarcode($('#scanCode').value));
+  $('#scanCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lookupBarcode($('#scanCode').value); } });
+  $('#scanIngrBtn').addEventListener('click', reviewTypedIngredients);
+  $('#scanSheet').addEventListener('close', stopScan);
   $('#editForm').addEventListener('submit', saveEditCell);
   $('#settingsForm').addEventListener('submit', saveSettings);
   $('#testBtn').addEventListener('click', testConnection);

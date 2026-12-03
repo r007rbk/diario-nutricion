@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
   <header class="topbar">
@@ -54,6 +54,8 @@
 
   <!-- ¿Qué como? Propuestas según lo que falta -->
   <main id="eatView" hidden>
+    <button type="button" class="scan-open" id="scanOpen">📷 Revisar un producto <small>código de barras o ingredientes</small></button>
+    <p class="hint xmas-tip" id="xmasTip" hidden></p>
     <p class="hint eat-intro" id="eatIntro"></p>
     <div id="eatCards"></div>
     <div id="eatDone"></div>
@@ -324,9 +326,38 @@
 
 
 
+  <!-- Revisar un producto: código de barras → Open Food Facts → lista de la nutricionista -->
+  <dialog id="scanSheet" class="sheet">
+    <form method="dialog" id="scanForm">
+      <header class="sheet-head">
+        <h3>📷 Revisar un producto</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar">✕</button>
+      </header>
+      <div class="scan-video" id="scanVideoBox" hidden>
+        <video id="scanVideo" playsinline muted autoplay></video>
+        <p class="hint">Apunta al código de barras…</p>
+      </div>
+      <div class="scan-actions">
+        <button type="button" class="primary" id="scanCamBtn">Escanear con la cámara</button>
+        <label class="ghost scan-photo">Foto del código<input type="file" accept="image/*" capture="environment" id="scanPhoto" hidden></label>
+      </div>
+      <div class="scan-code">
+        <input type="text" inputmode="numeric" pattern="[0-9]*" id="scanCode" class="list-input" placeholder="O escribe el número (8 o 13 cifras)" aria-label="Código de barras">
+        <button type="button" class="ghost" id="scanCodeBtn">Buscar</button>
+      </div>
+      <div id="scanResult"></div>
+      <details class="scan-manual" id="scanManual">
+        <summary>¿No aparece? Escribe o pega los ingredientes</summary>
+        <textarea id="scanIngr" rows="4" placeholder="Copia la lista de ingredientes de la etiqueta"></textarea>
+        <button type="button" class="ghost" id="scanIngrBtn">Revisar ingredientes</button>
+      </details>
+      <p class="hint">Según la lista de ingredientes a evitar o limitar de tu nutricionista. Datos de Open Food Facts.</p>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="plan.js?v=19"></script>
-  <script src="app.js?v=19"></script>
+  <script src="plan.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
