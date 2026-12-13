@@ -15,6 +15,8 @@ Móvil (app web instalada)  ──►  Google Apps Script  ──►  celda del 
 - **Plato Harvard:** indica si la comida lo cumple y qué falta (solo informativo).
 - **Menú ideal:** compara lo registrado con el esquema de la hoja, por día y por semana.
 - **¿Qué como?:** propone comidas para cumplir el menú ideal.
+- **Planificador semanal:** propone comida y cena de la semana según el esquema y el tiempo que tienes, con receta paso a paso, adaptación para bebé y lista de la compra.
+- **Recetas:** ideas de plato Harvard filtradas por tiempo (≤5', ≤10', ≤20', ≤30'), comida o cena y proteína.
 - **Revisar un producto:** lee el código de barras (o los ingredientes) y avisa si lleva ingredientes a evitar o limitar, con datos de Open Food Facts.
 - **Progreso:** líneas de color por comida y día (bien, regular, mal) por semana, mes o año.
 - **Ajustes:** botones de comida y bebida, y diccionario de alimentos editables.
@@ -24,7 +26,7 @@ Móvil (app web instalada)  ──►  Google Apps Script  ──►  celda del 
 
 | Ruta | Qué es |
 |---|---|
-| raíz (`index.html`, `app.js`, `plan.js`, `styles.css`, `sw.js`, `icons/`) | La app: web estática, sin compilar. GitHub Pages la publica desde `main`. |
+| raíz (`index.html`, `app.js`, `plan.js`, `recipes.js`, `weekplan.js`, `styles.css`, `sw.js`, `icons/`) | La app: web estática, sin compilar. GitHub Pages la publica desde `main`. |
 | `apps-script/` | El script que se pega en el Sheet (`Code.gs` + `appsscript.json`). |
 | `tests/` | Pruebas que se abren en el navegador, con un backend simulado. |
 

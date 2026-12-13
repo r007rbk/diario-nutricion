@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
   <header class="topbar">
@@ -54,11 +54,69 @@
 
   <!-- ¿Qué como? Propuestas según lo que falta -->
   <main id="eatView" hidden>
-    <button type="button" class="scan-open" id="scanOpen">📷 Revisar un producto <small>código de barras o ingredientes</small></button>
-    <p class="hint xmas-tip" id="xmasTip" hidden></p>
-    <p class="hint eat-intro" id="eatIntro"></p>
-    <div id="eatCards"></div>
-    <div id="eatDone"></div>
+    <div class="seg tabs eat-seg" id="eatSeg" role="tablist">
+      <button type="button" data-e="today" class="on">Hoy</button>
+      <button type="button" data-e="week">Semana</button>
+      <button type="button" data-e="shop">Compra</button>
+      <button type="button" data-e="ideas">Recetas</button>
+    </div>
+    <div id="eatToday">
+      <button type="button" class="scan-open" id="scanOpen">📷 Revisar un producto <small>código de barras o ingredientes</small></button>
+      <p class="hint xmas-tip" id="xmasTip" hidden></p>
+      <p class="hint eat-intro" id="eatIntro"></p>
+      <div id="eatCards"></div>
+      <div id="eatDone"></div>
+    </div>
+
+    <!-- Planificador semanal: comida y cena -->
+    <div id="eatWeek" hidden>
+      <div class="week-nav">
+        <button type="button" class="icon-btn" id="wpPrev" aria-label="Semana anterior">‹</button>
+        <strong id="wpLabel">—</strong>
+        <button type="button" class="icon-btn" id="wpNext" aria-label="Semana siguiente">›</button>
+      </div>
+      <details class="card wp-prefs" id="wpPrefs">
+        <summary id="wpPrefsSummary">Ajustes del plan</summary>
+        <label class="field">Tiempo máximo de lunes a viernes
+          <select id="wpMaxWeekday"></select></label>
+        <label class="field">Tiempo máximo el fin de semana
+          <select id="wpMaxWeekend"></select></label>
+        <div class="wp-people">
+          <label class="field">Adultos <input type="number" id="wpAdults" min="1" max="8" inputmode="numeric"></label>
+          <label class="field">Bebés o niños pequeños <input type="number" id="wpBabies" min="0" max="6" inputmode="numeric"></label>
+        </div>
+        <p class="hint">Las cantidades salen para los adultos más media ración por bebé.</p>
+      </details>
+      <p class="hint eat-intro" id="wpIntro"></p>
+      <div id="wpDays"></div>
+      <div class="actions wp-actions">
+        <button type="button" class="ghost" id="wpRegen">🔄 Proponer otra semana</button>
+        <button type="button" class="primary" id="wpToShop">🛒 Lista de la compra</button>
+      </div>
+    </div>
+
+    <!-- Lista de la compra de la semana planificada -->
+    <div id="eatShop" hidden>
+      <div class="seg tabs" id="shopSeg" role="tablist">
+        <button type="button" data-from="today" class="on">Desde hoy</button>
+        <button type="button" data-from="all">Toda la semana</button>
+      </div>
+      <p class="hint eat-intro" id="shopIntro"></p>
+      <div id="shopList"></div>
+      <div class="actions wp-actions">
+        <button type="button" class="ghost" id="shopReset">Desmarcar todo</button>
+        <button type="button" class="primary" id="shopShare">Compartir lista</button>
+      </div>
+    </div>
+
+    <!-- Ideas de recetas plato Harvard -->
+    <div id="eatIdeas" hidden>
+      <p class="hint eat-intro">Ideas de plato Harvard: mitad verdura, un cuarto proteína, un cuarto hidrato integral o tubérculo, y aceite de oliva.</p>
+      <div class="chips idea-filter" id="ideaTime"></div>
+      <div class="chips idea-filter" id="ideaSlot"></div>
+      <div class="chips idea-filter" id="ideaProt"></div>
+      <div id="ideaList"></div>
+    </div>
   </main>
 
   <!-- Menú ideal: cumplimiento semanal -->
@@ -355,9 +413,50 @@
     </form>
   </dialog>
 
+  <!-- Ficha de receta -->
+  <dialog id="recipeSheet" class="sheet">
+    <form method="dialog">
+      <header class="sheet-head">
+        <h3 id="rcTitle">—</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar">✕</button>
+      </header>
+      <div class="chips" id="rcBadges"></div>
+      <p class="hint" id="rcTip" hidden></p>
+      <section>
+        <h4 class="rc-h" id="rcIngTitle">Ingredientes</h4>
+        <ul class="rc-ing" id="rcIng"></ul>
+      </section>
+      <section>
+        <h4 class="rc-h">Cómo se hace</h4>
+        <ol class="rc-steps" id="rcSteps"></ol>
+      </section>
+      <section class="rc-baby">
+        <h4 class="rc-h">👶 Para el bebé</h4>
+        <p id="rcBaby"></p>
+        <details><summary>Reglas generales (12 meses)</summary><ul id="rcBabyRules"></ul></details>
+      </section>
+      <section id="rcPlace" hidden>
+        <h4 class="rc-h">Poner en el plan</h4>
+        <div class="scan-code">
+          <select id="rcPlaceSel" class="list-input" aria-label="Día y comida"></select>
+          <button type="button" class="ghost" id="rcPlaceBtn">Poner</button>
+        </div>
+      </section>
+      <section id="rcSwap" hidden>
+        <h4 class="rc-h">Cambiar por otra</h4>
+        <div class="chips" id="rcAlts"></div>
+      </section>
+      <div class="actions">
+        <button type="button" class="primary" id="rcRegister" hidden>Apuntar en el diario</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="plan.js?v=20"></script>
-  <script src="app.js?v=20"></script>
+  <script src="plan.js?v=21"></script>
+  <script src="recipes.js?v=21"></script>
+  <script src="weekplan.js?v=21"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

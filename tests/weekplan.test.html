@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Tests planificador semanal</title>
+<pre id="out">Ejecutando…</pre>
+<script src="../plan.js"></script>
+<script src="../recipes.js"></script>
+<script src="../weekplan.js"></script>
+<script>
+const results = [];
+function eq(name, got, want) {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  results.push(`${ok ? '✅' : '❌'} ${name}${ok ? '' : `\n   obtenido: ${JSON.stringify(got)}\n   esperado: ${JSON.stringify(want)}`}`);
+}
+
+// ── Recetario ──
+const ids = RECIPES.map(r => r.id);
+eq('ids únicos', new Set(ids).size, ids.length);
+eq('al menos 40 recetas', RECIPES.length >= 40, true);
+const secs = new Set(SHOP_SECTIONS.map(s => s.key));
+eq('ingredientes con sección válida', RECIPES.flatMap(r => r.ing.filter(i => !secs.has(i[3])).map(i => r.id + ':' + i[0])), []);
+eq('todas tienen pasos y nota para el bebé', RECIPES.filter(r => !r.steps.length || !r.baby).map(r => r.id), []);
+eq('grupos válidos', RECIPES.filter(r => r.groups.some(g => !GROUP[g])).map(r => r.id), []);
+// Cena: solo huevo o pescado; hidrato de patata, boniato o pan integral (indicaciones de la nutricionista)
+const dinners = RECIPES.filter(r => r.slots.includes('CEN'));
+eq('cenas: proteína huevo o pescado', dinners.filter(r => r.groups.some(g => ['CARNE', 'LEGUMBRE'].includes(g))).map(r => r.id), []);
+eq('cenas: hidrato tubérculo o pan integral', dinners.filter(r => r.groups.includes('CHO') &&
+  !r.ing.some(i => /patata|boniato|pan integral/i.test(i[0]))).map(r => r.id), []);
+eq('ningún pescado vetado para el bebé', RECIPES.filter(r => r.ing.some(i => /espada|emperador|tibur|caz[oó]n|lucio|atún rojo/i.test(i[0]))).map(r => r.id), []);
+eq('hay recetas de ≤5 minutos', RECIPES.filter(r => r.time <= 5).length >= 4, true);
+
+// ── Necesidades sin esquema ──
+const n0 = planNeeds(null);
+eq('sin esquema: lunes comida legumbre', n0[0].COM.prot, ['LEGUMBRE']);
+eq('sin esquema: martes cena huevo', n0[1].CEN.prot, ['HUEVO']);
+
+// ── Con esquema ──
+const scheme = Array.from({ length: 7 }, (_, d) => ({ slots: {
+  COM: { groups: [{ g: d === 2 ? 'CARNE' : 'PESCADO' }, { g: 'VERDURA' }, { g: 'CHO' }], libre: false },
+  CEN: { groups: [{ g: d % 2 ? 'HUEVO' : 'PESCADO' }, { g: 'VERDURA' }], libre: false }
+} }));
+const prefs = { adults: 2, babies: 1, maxWeekday: 20, maxWeekend: 60 };
+const plan = generateWeek(scheme, prefs, 'semana-1');
+eq('7 días', plan.days.length, 7);
+eq('comidas con la proteína del esquema', plan.days.every((x, d) => RECIPE[x.COM].groups.includes(d === 2 ? 'CARNE' : 'PESCADO')), true);
+eq('cenas con la proteína del esquema', plan.days.every((x, d) => RECIPE[x.CEN].groups.includes(d % 2 ? 'HUEVO' : 'PESCADO')), true);
+eq('entre semana dentro de tiempo', plan.days.slice(0, 5).every(x => RECIPE[x.COM].time <= 20 && RECIPE[x.CEN].time <= 20), true);
+const all = plan.days.flatMap(x => [x.COM, x.CEN]);
+eq('sin repetir platos', new Set(all).size, all.length);
+eq('misma semilla, misma semana', JSON.stringify(generateWeek(scheme, prefs, 'semana-1')), JSON.stringify(plan));
+const kept = generateWeek(scheme, prefs, 'otra', { 0: plan.days[0] });
+eq('respeta los días que se mantienen', kept.days[0], plan.days[0]);
+eq('proteína no cárnica: sin carne', recipeMatches(RECIPE['pollo-limon-brocoli'], 'COM', { prot: ['PROT_NC'], others: [] }), false);
+eq('proteína no cárnica: tofu vale', recipeMatches(RECIPE['tofu-wok-arroz'], 'COM', { prot: ['PROT_NC'], others: [] }), true);
+
+// ── Lista de la compra ──
+eq('raciones 2 adultos + bebé', servingsFactor(prefs), 2.5);
+const fixed = { days: [{ COM: 'ens-garbanzos-atun', CEN: 'crema-huevo-duro' }, { COM: 'garbanzos-espinacas-huevo', CEN: 'francesa-judias' }, {}, {}, {}, {}, {}] };
+const list = shoppingList(fixed, prefs);
+const item = name => list.flatMap(s => s.items).find(i => i.name === name);
+eq('suma garbanzos de dos recetas', item('Garbanzos cocidos (bote)').text, '600 g');
+eq('suma huevos (2+1+2 por 2,5 raciones)', item('Huevos').text, '13');
+eq('despensa sin cantidad', item('Aceite de oliva virgen extra').text, '');
+eq('despensa al final', list[list.length - 1].key, 'desp');
+eq('desde el día 1', shoppingList(fixed, prefs, 1).flatMap(s => s.items).some(i => i.name === 'Atún al natural (lata)'), false);
+eq('texto sin lo comprado', /Huevos/.test(shoppingText(list, new Set([item('Huevos').key]))), false);
+eq('ingredientes escalados', scaledIngredients(RECIPE['crema-huevo-duro'], 2.5).map(i => i.text), ['750 ml', '5', '100 g']);
+eq('fracciones', fracText(1.25) + '|' + fracText(0.5), '1 ¼|½');
+
+document.getElementById('out').textContent = results.join('\n');
+</script>

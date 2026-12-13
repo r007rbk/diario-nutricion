@@ -432,3 +432,46 @@ code { font-size: 12px; background: var(--bg); padding: 1px 4px; border-radius: 
 .scan-ingr summary, .scan-manual summary { cursor: pointer; }
 .scan-manual { margin: 0 0 10px; font-size: 14px; }
 .scan-manual textarea { width: 100%; margin: 8px 0; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 15px; }
+
+/* ── Planificador semanal, compra y recetas ── */
+.eat-seg { grid-template-columns: repeat(4, 1fr); margin-top: 4px; }
+.week-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+.week-nav strong { font-size: 16px; }
+.wp-prefs summary { font-size: 13px; color: var(--muted); font-weight: 600; }
+.wp-prefs[open] { display: flex; flex-direction: column; gap: 10px; }
+.wp-prefs select, .wp-people input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; background: var(--card); color: var(--text); }
+.wp-people { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wp-day { padding: 8px 12px; }
+.wp-day.past { opacity: .6; }
+.wp-day.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.wp-day-title { margin: 2px 0 4px; font-size: 15px; }
+.wp-meal { display: grid; grid-template-columns: 62px 1fr; gap: 0 8px; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; padding: 8px 0; color: var(--text); }
+.wp-day .wp-meal:first-of-type { border-top: 0; }
+.wp-slot { grid-row: span 2; font-size: 12px; font-weight: 600; color: var(--muted); padding-top: 2px; }
+.wp-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.wp-meta { font-size: 12px; color: var(--muted); }
+.wp-meta.warn { color: var(--warn); }
+.wp-meal.idea { border: 1px solid var(--line); padding: 10px 12px; margin-top: 8px; }
+.wp-actions { margin-top: 14px; }
+.wp-actions .ghost { flex: 0 0 auto; }
+.idea-filter { margin-top: 8px; }
+.shop-sec { padding: 8px 12px; }
+.shop-title { margin: 2px 0 6px; font-size: 15px; font-weight: 700; }
+details.shop-sec summary { cursor: pointer; }
+.shop-item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.shop-item input { width: 20px; height: 20px; accent-color: var(--accent); flex: 0 0 auto; }
+.shop-name { flex: 1; }
+.shop-qty { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.shop-item.done .shop-name, .shop-item.done .shop-qty { text-decoration: line-through; opacity: .5; }
+.chip.static { pointer-events: none; font-size: 12px; }
+.rc-h { margin: 4px 0 6px; font-size: 14px; color: var(--muted); }
+.rc-ing { list-style: none; margin: 0; padding: 0; }
+.rc-ing li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.rc-ing li:first-child { border-top: 0; }
+.rc-ing li.pantry { color: var(--muted); font-size: 13px; }
+.rc-qty { color: var(--muted); white-space: nowrap; }
+.rc-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.4; }
+.rc-baby { background: var(--bg); border-radius: 10px; padding: 8px 12px; }
+.rc-baby p { margin: 0 0 6px; font-size: 14px; }
+.rc-baby summary { font-size: 13px; color: var(--muted); }
+.rc-baby ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
