@@ -11,7 +11,7 @@ const MAIN_PROTEINS = ['PESCADO', 'LEGUMBRE', 'CARNE', 'HUEVO'];
 const DEFAULT_LUNCH = ['LEGUMBRE', 'PESCADO', 'CARNE', 'LEGUMBRE', 'PESCADO', 'CARNE', 'LEGUMBRE'];
 const DEFAULT_DINNER = ['PESCADO', 'HUEVO', 'PESCADO', 'HUEVO', 'PESCADO', 'HUEVO', 'PESCADO'];
 // tmx: 0 no usar la Thermomix, 1 a veces, 2 siempre que se pueda.
-const WP_DEFAULT_PREFS = { adults: 2, babies: 1, maxWeekday: 20, maxWeekend: 60, tmx: 0 };
+const WP_DEFAULT_PREFS = { adults: 2, babies: 1, maxWeekday: 20, maxWeekend: 60, maxTmx: 60, tmx: 0 };
 const TMX_BONUS = [0, 1.2, 4];
 
 /** Generador pseudoaleatorio con semilla (misma semilla = misma semana). */
@@ -69,7 +69,11 @@ function recipeMatches(r, slot, need) {
 }
 
 /** Tiempo máximo para un día (0 = lunes). */
-const maxTimeFor = (d, prefs) => (d >= 5 ? prefs.maxWeekend : prefs.maxWeekday);
+/** Tiempo máximo para un día (0 = lunes) y receta: la Thermomix tiene el suyo, porque cocina sola. */
+const maxTimeFor = (d, prefs, r) => {
+  const base = d >= 5 ? prefs.maxWeekend : prefs.maxWeekday;
+  return r && r.tmx ? Math.max(base, +prefs.maxTmx || 0) : base;
+};
 
 /**
  * Recetas que encajan en un día y franja, de mejor a peor.
@@ -77,10 +81,9 @@ const maxTimeFor = (d, prefs) => (d >= 5 ? prefs.maxWeekend : prefs.maxWeekday);
  */
 function candidatesFor(d, slot, need, prefs, used, rand) {
   const tmxBonus = TMX_BONUS[+(prefs && prefs.tmx) || 0] || 0;
-  const max = maxTimeFor(d, prefs);
   const score = r => {
     let s = need.others.filter(g => r.groups.includes(g)).length;
-    if (r.time <= max) s += 10;   // el tiempo manda sobre las preferencias (Thermomix…)
+    if (r.time <= maxTimeFor(d, prefs, r)) s += 10;   // el tiempo manda sobre las preferencias (Thermomix…)
     if (slot === 'CEN' && r.nutri) s += 0.6;
     if (r.tmx) s += tmxBonus;
     // Una proteína de más (huevo en la comida del día que la cena ya es de huevo…) descuadra el esquema.

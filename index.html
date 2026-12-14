@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
   <header class="topbar">
@@ -83,6 +83,9 @@
           <select id="wpMaxWeekend"></select></label>
         <label class="field">Recetas con Thermomix
           <select id="wpTmx"></select></label>
+        <label class="field">Tiempo máximo con Thermomix (cualquier día)
+          <select id="wpMaxTmx"></select></label>
+        <p class="hint">Con la Thermomix solo cuenta que esté lista a tiempo: la dejas cocinando y ya está.</p>
         <div class="wp-people">
           <label class="field">Adultos <input type="number" id="wpAdults" min="1" max="8" inputmode="numeric"></label>
           <label class="field">Bebés o niños pequeños <input type="number" id="wpBabies" min="0" max="6" inputmode="numeric"></label>
@@ -461,9 +464,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="plan.js?v=22"></script>
-  <script src="recipes.js?v=22"></script>
-  <script src="weekplan.js?v=22"></script>
-  <script src="app.js?v=22"></script>
+  <script src="plan.js?v=23"></script>
+  <script src="recipes.js?v=23"></script>
+  <script src="weekplan.js?v=23"></script>
+  <script src="app.js?v=23"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 'use strict';
 
 // Cambia junto con ?v= en index.html y VERSION en sw.js.
-const APP_VERSION = 22;
+const APP_VERSION = 23;
 // Versión del script de Google que necesita esta app (solo cambia cuando cambia Code.gs).
 const SCRIPT_REQUIRED = 10;
 
@@ -2441,7 +2441,7 @@ function renderWeekPlan() {
   const needs = planNeeds(currentScheme());
   const today = todayIso();
   $('#wpLabel').textContent = weekLabel(start);
-  $('#wpPrefsSummary').textContent = `⚙︎ Entre semana: ${wpTimeLabel(prefs.maxWeekday).toLowerCase()} · finde: ${wpTimeLabel(prefs.maxWeekend).toLowerCase()} · ${prefs.adults} adulto${prefs.adults == 1 ? '' : 's'}${+prefs.babies ? ` + ${prefs.babies} bebé${prefs.babies == 1 ? '' : 's'}` : ''}${+prefs.tmx ? ' · Thermomix' : ''}`;
+  $('#wpPrefsSummary').textContent = `⚙︎ Entre semana: ${wpTimeLabel(prefs.maxWeekday).toLowerCase()} · finde: ${wpTimeLabel(prefs.maxWeekend).toLowerCase()} · ${prefs.adults} adulto${prefs.adults == 1 ? '' : 's'}${+prefs.babies ? ` + ${prefs.babies} bebé${prefs.babies == 1 ? '' : 's'}` : ''}${+prefs.tmx ? ` · Thermomix: ${wpTimeLabel(prefs.maxTmx).toLowerCase()}` : ''}`;
   $('#wpIntro').textContent = currentScheme()
     ? 'Comida y cena según el esquema de tu menú ideal y el tiempo que tienes. Toca un plato para ver la receta o cambiarlo.'
     : 'Sin esquema cargado: reparto estándar (legumbre, pescado y carne en comidas; pescado y huevo en cenas).';
@@ -2457,7 +2457,7 @@ function renderWeekPlan() {
       const row = el('button', 'wp-meal');
       row.type = 'button';
       const need = needs[d][slot];
-      const over = r && r.time > maxTimeFor(d, prefs);
+      const over = r && r.time > maxTimeFor(d, prefs, r);
       row.innerHTML = '';
       row.appendChild(el('span', 'wp-slot', SLOT_NAME[slot]));
       row.appendChild(el('span', 'wp-name', r ? r.name : '—'));
@@ -2487,7 +2487,7 @@ function regenWeek() {
 
 function renderWpPrefs() {
   const p = wpPrefs();
-  for (const [id, val] of [['#wpMaxWeekday', p.maxWeekday], ['#wpMaxWeekend', p.maxWeekend]]) {
+  for (const [id, val] of [['#wpMaxWeekday', p.maxWeekday], ['#wpMaxWeekend', p.maxWeekend], ['#wpMaxTmx', p.maxTmx]]) {
     const sel = $(id);
     sel.innerHTML = '';
     WP_TIMES.forEach(t => { const o = el('option', '', wpTimeLabel(t)); o.value = t; o.selected = t === +val; sel.appendChild(o); });
@@ -2501,14 +2501,14 @@ function renderWpPrefs() {
 
 function saveWpPrefs() {
   const p = {
-    maxWeekday: +$('#wpMaxWeekday').value, maxWeekend: +$('#wpMaxWeekend').value,
+    maxWeekday: +$('#wpMaxWeekday').value, maxWeekend: +$('#wpMaxWeekend').value, maxTmx: +$('#wpMaxTmx').value,
     adults: Math.max(1, +$('#wpAdults').value || 1), babies: Math.max(0, +$('#wpBabies').value || 0),
     tmx: +$('#wpTmx').value || 0
   };
   const old = wpPrefs();
   store.set('wp:prefs', p);
   // Si cambia el tiempo, se vuelve a proponer lo que queda de semana.
-  if (p.maxWeekday !== old.maxWeekday || p.maxWeekend !== old.maxWeekend || p.tmx !== +old.tmx) regenWeek();
+  if (p.maxWeekday !== old.maxWeekday || p.maxWeekend !== old.maxWeekend || p.maxTmx !== +old.maxTmx || p.tmx !== +old.tmx) regenWeek();
   else renderWeekPlan();
 }
 
@@ -2688,7 +2688,7 @@ function initWeekPlanner() {
   $('#wpRegen').addEventListener('click', regenWeek);
   $('#wpToShop').addEventListener('click', () => setEatTab('shop'));
   renderWpPrefs();
-  ['#wpMaxWeekday', '#wpMaxWeekend', '#wpTmx', '#wpAdults', '#wpBabies'].forEach(id => $(id).addEventListener('change', saveWpPrefs));
+  ['#wpMaxWeekday', '#wpMaxWeekend', '#wpTmx', '#wpMaxTmx', '#wpAdults', '#wpBabies'].forEach(id => $(id).addEventListener('change', saveWpPrefs));
   document.querySelectorAll('#shopSeg button').forEach(b => b.addEventListener('click', () => { state.shopFrom = b.dataset.from; renderShop(); }));
   $('#shopShare').addEventListener('click', shareShop);
   $('#shopReset').addEventListener('click', () => { store.set('wp:bought:' + state.wpStart, []); renderShop(); });
