@@ -513,3 +513,203 @@ const RECIPES = [
 ];
 
 const RECIPE = Object.fromEntries(RECIPES.map(r => [r.id, r]));
+
+// ───────────── Thermomix TM21 ─────────────
+// Mandos de la TM21: temperatura 40°–100° y Varoma, velocidades 1–9 y Turbo, sin giro a la izquierda.
+// active: minutos que estás tú; el resto cocina sola. Pasos en formato "tiempo / temperatura / velocidad". El calor solo funciona con el temporizador puesto.
+const TMX_NOTES = [
+  'El calor solo funciona con el temporizador en marcha: pon siempre el tiempo.',
+  'La TM21 no tiene giro a la izquierda: lo que no quieras triturar (legumbre de bote, pescado) va al final, a velocidad 1, o en el Varoma.',
+  'Vaso de 2 litros: con más de 4 raciones de guiso o crema, hazlo en dos tandas.',
+  'Para cocinar al vapor, el Varoma va con su tapa y el cubilete quitado.'
+];
+
+RECIPES.push(
+  {
+    id: 'tmx-hummus-crudites', name: 'Hummus casero con crudités y pan integral', slots: ['COM'], time: 5, active: 5, level: 1, tmx: true,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO'],
+    ing: [['Garbanzos cocidos (bote)', 120, 'g', 'cons'], ['Tahini', 10, 'g', 'cons'], ['Limón', 0.25, 'ud', 'fruta'], ['Ajo', 0, '', 'desp'],
+      ['Comino', 0, '', 'desp'], ['Zanahoria', 1, 'ud', 'fruta'], ['Pepino', 0.5, 'ud', 'fruta'], ['Pimiento rojo', 0.25, 'ud', 'fruta'],
+      ['Pan integral', 40, 'g', 'pan'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Pon en el vaso los garbanzos lavados, el tahini, el zumo de limón, medio ajo, comino, un chorro de aceite y 2–3 cucharadas de agua.',
+      '1 min / vel 5–7. Baja lo de las paredes con la espátula y repite 30 s si quieres más fino.',
+      'Corta zanahoria, pepino y pimiento en bastones y sirve con el pan integral.'],
+    baby: 'Hummus sin sal y con muy poco ajo, untado en pan o con bastones de verdura cocida blanda.'
+  },
+  {
+    id: 'tmx-lentejas', name: 'Lentejas con verduras en Thermomix', slots: ['COM'], time: 45, active: 10, level: 1, tmx: true,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO'],
+    ing: [['Lentejas pardinas (secas)', 70, 'g', 'cons'], ['Zanahoria', 1, 'ud', 'fruta'], ['Cebolla', 0.25, 'ud', 'fruta'],
+      ['Pimiento verde', 0.25, 'ud', 'fruta'], ['Tomate', 0.5, 'ud', 'fruta'], ['Patata', 60, 'g', 'fruta'], ['Ajo', 0, '', 'desp'],
+      ['Pimentón dulce', 0, '', 'desp'], ['Laurel', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Pon cebolla, pimiento, ajo y zanahoria troceados: 5 s / vel 5.', 'Añade un chorro de aceite: 7 min / Varoma / vel 1.',
+      'Añade el tomate en trozos y el pimentón: 3 min / 100° / vel 1.',
+      'Añade las lentejas lavadas, la patata en dados, el laurel y agua hasta cubrir dos dedos (sin pasar de la marca de 2 litros): 35 min / 100° / vel 1.',
+      'Deja reposar 5 min con el cubilete puesto.'],
+    baby: 'Su ración sin sal, chafada o pasada por el pasapurés.',
+    tip: 'Haz el doble (en dos tandas) y congela en raciones.'
+  },
+  {
+    id: 'tmx-garbanzos-espinacas', name: 'Garbanzos con espinacas y huevo duro en Thermomix', slots: ['COM'], time: 25, active: 8, level: 1, tmx: true,
+    groups: ['LEGUMBRE', 'HUEVO', 'VERDURA', 'CHO'],
+    ing: [['Garbanzos cocidos (bote)', 120, 'g', 'cons'], ['Espinacas frescas', 100, 'g', 'fruta'], ['Huevos', 1, 'ud', 'lact'],
+      ['Cebolla', 0.25, 'ud', 'fruta'], ['Ajo', 0, '', 'desp'], ['Pimentón dulce', 0, '', 'desp'], ['Comino', 0, '', 'desp'],
+      ['Pan integral', 30, 'g', 'pan'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Pon los huevos en el Varoma, 500 ml de agua en el vaso y cuece: 15 min / Varoma / vel 1. Pásalos a agua fría y vacía el vaso.',
+      'Pica cebolla y ajo: 4 s / vel 5. Aceite: 5 min / Varoma / vel 1.',
+      'Añade pimentón, comino y las espinacas: 4 min / 100° / vel 1.',
+      'Añade los garbanzos lavados y un poco de agua: 3 min / 100° / vel 1. Sirve con el huevo picado.'],
+    baby: 'Huevo bien cocido y garbanzos chafados. Ese día, no más espinacas.'
+  },
+  {
+    id: 'tmx-crema-calabaza-garbanzos', name: 'Crema de calabaza y zanahoria con garbanzos en Thermomix', slots: ['COM'], time: 25, active: 7, level: 1, tmx: true,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO'],
+    ing: [['Calabaza en dados', 250, 'g', 'fruta'], ['Zanahoria', 1, 'ud', 'fruta'], ['Cebolla', 0.25, 'ud', 'fruta'],
+      ['Garbanzos cocidos (bote)', 100, 'g', 'cons'], ['Pan integral', 40, 'g', 'pan'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Cebolla troceada: 4 s / vel 5. Aceite: 5 min / Varoma / vel 1.', 'Añade calabaza y zanahoria troceadas y agua justo hasta cubrir: 20 min / 100° / vel 1.',
+      'Tritura: 1 min subiendo poco a poco de vel 5 a vel 9 (con el cubilete puesto y sujeto).',
+      'Sirve con los garbanzos por encima (tostados en sartén si quieres) y pan integral.'],
+    baby: 'La crema sin sal es perfecta. Chafa los garbanzos dentro.'
+  },
+  {
+    id: 'tmx-bolonesa-lentejas', name: 'Pasta integral con boloñesa de lentejas en Thermomix', slots: ['COM'], time: 30, active: 10, level: 1, tmx: true,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO'],
+    ing: [['Pasta integral', 70, 'g', 'pan'], ['Lentejas cocidas (bote)', 100, 'g', 'cons'], ['Zanahoria', 1, 'ud', 'fruta'],
+      ['Cebolla', 0.25, 'ud', 'fruta'], ['Apio', 0.5, 'rama', 'fruta'], ['Tomate triturado', 150, 'g', 'cons'], ['Orégano', 0, '', 'desp'],
+      ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Cebolla, zanahoria y apio troceados: 5 s / vel 5. Aceite: 8 min / Varoma / vel 1.',
+      'Añade tomate y orégano: 12 min / Varoma / vel 1, con el cesto encima de la tapa en lugar del cubilete para que no salpique.',
+      'Añade las lentejas lavadas: 3 min / 100° / vel 1.', 'Mientras, cuece la pasta en una olla y mézclala con la salsa.'],
+    baby: 'Pasta pequeña con la salsa sin sal; si la quiere más fina, tritura su parte 3 s / vel 5.'
+  },
+  {
+    id: 'tmx-alubias-verduras', name: 'Alubias blancas con verduras en Thermomix', slots: ['COM'], time: 25, active: 8, level: 1, tmx: true,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO'],
+    ing: [['Alubias blancas cocidas (bote)', 130, 'g', 'cons'], ['Puerro', 0.5, 'ud', 'fruta'], ['Zanahoria', 1, 'ud', 'fruta'],
+      ['Pimiento rojo', 0.25, 'ud', 'fruta'], ['Calabaza en dados', 100, 'g', 'fruta'], ['Ajo', 0, '', 'desp'], ['Pimentón dulce', 0, '', 'desp'],
+      ['Pan integral', 30, 'g', 'pan'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Puerro, ajo, zanahoria y pimiento troceados: 5 s / vel 4. Aceite: 8 min / Varoma / vel 1.',
+      'Añade la calabaza en dados, pimentón y 300 ml de agua por cada 2 raciones: 12 min / 100° / vel 1.',
+      'Añade las alubias lavadas: 4 min / 100° / vel 1 (sin giro a la izquierda: velocidad 1 y no más, para que no se rompan).'],
+    baby: 'Sin sal y chafado.'
+  },
+  {
+    id: 'tmx-pollo-curry', name: 'Pollo al curry suave con verduras y arroz integral (Thermomix)', slots: ['COM'], time: 30, active: 10, level: 2, tmx: true,
+    groups: ['CARNE', 'VERDURA', 'CHO'],
+    ing: [['Pechuga de pollo', 130, 'g', 'carn'], ['Cebolla', 0.5, 'ud', 'fruta'], ['Pimiento rojo', 0.25, 'ud', 'fruta'],
+      ['Calabacín', 0.5, 'ud', 'fruta'], ['Tomate triturado', 60, 'g', 'cons'], ['Leche de coco ligera', 50, 'ml', 'cons'],
+      ['Curry suave', 0, '', 'desp'], ['Vasito de arroz integral', 1, 'ud', 'pan'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Cebolla y pimiento troceados: 4 s / vel 5. Aceite: 6 min / Varoma / vel 1.',
+      'Añade el curry y el tomate: 3 min / 100° / vel 1.',
+      'Añade el pollo en dados grandes, el calabacín en dados y la leche de coco: 12 min / 100° / vel 1.',
+      'Calienta el arroz y sirve.'],
+    baby: 'Curry suave sin picante; el pollo en hebras finas.'
+  },
+  {
+    id: 'tmx-albondigas-varoma', name: 'Albóndigas de pavo al Varoma con salsa de tomate y patata', slots: ['COM'], time: 40, active: 15, level: 2, tmx: true, varoma: true,
+    groups: ['CARNE', 'VERDURA', 'CHO'],
+    ing: [['Carne picada de pavo', 120, 'g', 'carn'], ['Huevos', 0.25, 'ud', 'lact'], ['Pan rallado integral', 10, 'g', 'pan'],
+      ['Patata', 120, 'g', 'fruta'], ['Tomate triturado', 150, 'g', 'cons'], ['Cebolla', 0.25, 'ud', 'fruta'], ['Zanahoria', 1, 'ud', 'fruta'],
+      ['Judías verdes', 80, 'g', 'fruta'], ['Ajo', 0, '', 'desp'], ['Perejil', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Mezcla la carne con huevo, pan rallado, ajo y perejil; forma bolitas y ponlas en la bandeja del Varoma. Patata en dados y judías en el recipiente de abajo.',
+      'En el vaso: cebolla y zanahoria troceadas, 4 s / vel 5. Aceite: 5 min / Varoma / vel 1.',
+      'Añade el tomate y 200 ml de agua. Coloca el Varoma encima: 25 min / Varoma / vel 1.',
+      'Tritura la salsa 20 s / vel 7 y sirve las albóndigas y la patata con ella por encima.'],
+    baby: 'Albóndigas al vapor quedan muy tiernas: pártelas pequeñas. Salsa sin sal.',
+    tip: 'Necesita el recipiente Varoma.'
+  },
+  {
+    id: 'tmx-arroz-pollo-verduras', name: 'Arroz caldoso integral de pollo y verduras (Thermomix)', slots: ['COM'], time: 50, active: 10, level: 2, tmx: true,
+    groups: ['CARNE', 'VERDURA', 'CHO'],
+    ing: [['Arroz integral', 60, 'g', 'pan'], ['Contramuslos de pollo sin piel', 1, 'ud', 'carn'], ['Pimiento rojo', 0.25, 'ud', 'fruta'],
+      ['Judías verdes planas', 60, 'g', 'fruta'], ['Tomate', 0.5, 'ud', 'fruta'], ['Cebolla', 0.25, 'ud', 'fruta'], ['Ajo', 0, '', 'desp'],
+      ['Pimentón dulce', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Cebolla, pimiento, ajo y tomate troceados: 4 s / vel 4. Aceite: 8 min / Varoma / vel 1.',
+      'Añade el pollo en trozos y el pimentón: 5 min / 100° / vel 1.',
+      'Añade el arroz, las judías en trozos y agua (unos 300 ml por ración, sin pasar de la marca): 40 min / 100° / vel 1.',
+      'Reposa 5 min. Queda caldoso.'],
+    baby: 'Su ración antes de salar, con el pollo desmenuzado.'
+  },
+  {
+    id: 'tmx-merluza-salsa-verde', name: 'Merluza en salsa verde con patatas y guisantes (Thermomix)', slots: ['CEN', 'COM'], time: 30, active: 10, level: 2, tmx: true, varoma: true,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Merluza (lomos)', 150, 'g', 'pesc'], ['Patata', 150, 'g', 'fruta'], ['Guisantes', 40, 'g', 'cong'], ['Cebolla', 0.25, 'ud', 'fruta'],
+      ['Ajo', 0, '', 'desp'], ['Perejil', 0, '', 'desp'], ['Harina', 0, '', 'desp'], ['Ensalada verde (bolsa)', 0.25, 'bolsa', 'fruta'],
+      ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Ajo, cebolla y un buen puñado de perejil: 5 s / vel 5. Aceite: 5 min / Varoma / vel 1.',
+      'Añade 1 cucharadita de harina y 400 ml de agua. Patatas en rodajas en el Varoma y la merluza en la bandeja: 20 min / Varoma / vel 1.',
+      'Añade los guisantes al vaso los últimos 5 min.', 'Sirve merluza y patata con la salsa verde por encima y ensalada.'],
+    baby: 'Merluza al vapor desmigada con patata: muy suave para él.',
+    tip: 'Necesita el recipiente Varoma.'
+  },
+  {
+    id: 'tmx-varoma-merluza-judias', name: 'Merluza, patata y judías verdes al Varoma', slots: ['CEN', 'COM'], time: 30, active: 5, level: 1, tmx: true, varoma: true,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Merluza (lomos)', 150, 'g', 'pesc'], ['Patata', 150, 'g', 'fruta'], ['Judías verdes', 120, 'g', 'fruta'], ['Limón', 0.25, 'ud', 'fruta'],
+      ['Ajo', 0, '', 'desp'], ['Perejil', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Pon 600 ml de agua en el vaso. Patata en rodajas y judías troceadas en el recipiente del Varoma.',
+      'Coloca el Varoma: 15 min / Varoma / vel 1.', 'Pon la merluza en la bandeja del Varoma: 10 min más / Varoma / vel 1.',
+      'Aliña con aceite, limón y un majado de ajo y perejil.'],
+    baby: 'Todo al vapor, sin sal: chafa la patata con la merluza desmigada y las judías muy tiernas.',
+    tip: 'Necesita el recipiente Varoma. La cena más fácil de la semana.'
+  },
+  {
+    id: 'tmx-varoma-salmon-brocoli', name: 'Salmón con brócoli y boniato al Varoma', slots: ['CEN', 'COM'], time: 30, active: 5, level: 1, tmx: true, varoma: true,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Salmón (lomo)', 130, 'g', 'pesc'], ['Boniato', 150, 'g', 'fruta'], ['Brócoli', 150, 'g', 'fruta'], ['Limón', 0.25, 'ud', 'fruta'],
+      ['Eneldo o perejil', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['600 ml de agua en el vaso. Boniato en rodajas de 1 cm en el recipiente del Varoma: 12 min / Varoma / vel 1.',
+      'Añade el brócoli en ramilletes al recipiente y el salmón en la bandeja: 13 min / Varoma / vel 1.',
+      'Aliña con aceite, limón y eneldo.'],
+    baby: 'Salmón sin espinas desmigado, boniato chafado y el brócoli muy tierno.',
+    tip: 'Necesita el recipiente Varoma.'
+  },
+  {
+    id: 'tmx-crema-calabacin-huevos', name: 'Crema de calabacín y puerro con huevos duros al Varoma', slots: ['CEN'], time: 30, active: 7, level: 1, tmx: true, varoma: true,
+    groups: ['VERDURA', 'HUEVO', 'CHO'],
+    ing: [['Calabacín', 1, 'ud', 'fruta'], ['Puerro', 0.5, 'ud', 'fruta'], ['Patata', 80, 'g', 'fruta'], ['Huevos', 2, 'ud', 'lact'],
+      ['Pan integral', 30, 'g', 'pan'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Puerro troceado: 4 s / vel 5. Aceite: 5 min / Varoma / vel 1.',
+      'Añade calabacín y patata troceados y agua hasta casi cubrir. Pon los huevos en el recipiente del Varoma encima: 20 min / Varoma / vel 1.',
+      'Saca el Varoma y enfría los huevos en agua fría. Tritura la crema: 1 min subiendo de vel 5 a vel 9.',
+      'Sirve con los huevos picados y el pan integral.'],
+    baby: 'Crema sin sal y huevo bien cocido chafado dentro.',
+    tip: 'Cena como la que recomienda tu nutricionista (crema con 2 huevos duros), toda en la Thermomix. Necesita el recipiente Varoma.'
+  },
+  {
+    id: 'tmx-crema-puerro-merluza', name: 'Crema de puerro y patata con merluza desmigada', slots: ['CEN'], time: 30, active: 7, level: 1, tmx: true, varoma: true,
+    groups: ['VERDURA', 'PESCADO', 'CHO'],
+    ing: [['Puerro', 1, 'ud', 'fruta'], ['Patata', 120, 'g', 'fruta'], ['Calabacín', 0.5, 'ud', 'fruta'], ['Merluza (lomos)', 120, 'g', 'pesc'],
+      ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Puerro troceado: 4 s / vel 5. Aceite: 6 min / Varoma / vel 1.',
+      'Añade patata y calabacín y agua hasta casi cubrir. Merluza en la bandeja del Varoma encima: 20 min / Varoma / vel 1.',
+      'Tritura la crema: 1 min subiendo de vel 5 a vel 9.', 'Sirve con la merluza desmigada por encima y un hilo de aceite.'],
+    baby: 'Ideal tal cual, sin sal: la merluza desmigada dentro de la crema.',
+    tip: 'Necesita el recipiente Varoma.'
+  },
+  {
+    id: 'tmx-pisto-huevo', name: 'Pisto en Thermomix con huevo y pan integral', slots: ['CEN'], time: 35, active: 12, level: 1, tmx: true,
+    groups: ['VERDURA', 'HUEVO', 'CHO'],
+    ing: [['Calabacín', 0.5, 'ud', 'fruta'], ['Pimiento rojo', 0.25, 'ud', 'fruta'], ['Pimiento verde', 0.25, 'ud', 'fruta'],
+      ['Cebolla', 0.25, 'ud', 'fruta'], ['Tomate triturado', 100, 'g', 'cons'], ['Huevos', 2, 'ud', 'lact'], ['Pan integral', 40, 'g', 'pan'],
+      ['Ajo', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Cebolla, ajo y pimientos troceados: 3 s / vel 4. Aceite: 10 min / Varoma / vel 1.',
+      'Añade el calabacín en dados (a mano, sin triturar) y el tomate: 20 min / Varoma / vel 1, con el cesto sobre la tapa en lugar del cubilete.',
+      'Mientras, haz los huevos a la plancha o escalfados en el pisto en una sartén. Con pan integral.'],
+    baby: 'Pisto sin sal y huevo con la yema bien hecha.',
+    tip: 'Haz pisto de más: aguanta 3–4 días y vale para otras cenas.'
+  },
+  {
+    id: 'tmx-bacalao-tomate', name: 'Bacalao con tomate y patatas en Thermomix', slots: ['CEN', 'COM'], time: 35, active: 10, level: 2, tmx: true, varoma: true,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Bacalao desalado (lomos)', 150, 'g', 'cong'], ['Patata', 150, 'g', 'fruta'], ['Tomate triturado', 150, 'g', 'cons'],
+      ['Cebolla', 0.5, 'ud', 'fruta'], ['Pimiento verde', 0.25, 'ud', 'fruta'], ['Ajo', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Cebolla, pimiento y ajo: 4 s / vel 5. Aceite: 8 min / Varoma / vel 1.',
+      'Añade el tomate y 100 ml de agua. Patata en rodajas en el recipiente del Varoma: 15 min / Varoma / vel 1.',
+      'Pon el bacalao en la bandeja: 10 min más / Varoma / vel 1.', 'Sirve bacalao y patata con el tomate por encima.'],
+    baby: 'El bacalao conserva sal aunque esté desalado: ración pequeña o merluza en su lugar.',
+    tip: 'Necesita el recipiente Varoma.'
+  }
+);
+
+RECIPES.forEach(r => { RECIPE[r.id] = r; });

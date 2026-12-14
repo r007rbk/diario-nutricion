@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=21">
+  <link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
   <header class="topbar">
@@ -81,6 +81,8 @@
           <select id="wpMaxWeekday"></select></label>
         <label class="field">Tiempo máximo el fin de semana
           <select id="wpMaxWeekend"></select></label>
+        <label class="field">Recetas con Thermomix
+          <select id="wpTmx"></select></label>
         <div class="wp-people">
           <label class="field">Adultos <input type="number" id="wpAdults" min="1" max="8" inputmode="numeric"></label>
           <label class="field">Bebés o niños pequeños <input type="number" id="wpBabies" min="0" max="6" inputmode="numeric"></label>
@@ -115,6 +117,7 @@
       <div class="chips idea-filter" id="ideaTime"></div>
       <div class="chips idea-filter" id="ideaSlot"></div>
       <div class="chips idea-filter" id="ideaProt"></div>
+      <div class="chips idea-filter" id="ideaTmx"></div>
       <div id="ideaList"></div>
     </div>
   </main>
@@ -430,6 +433,10 @@
         <h4 class="rc-h">Cómo se hace</h4>
         <ol class="rc-steps" id="rcSteps"></ol>
       </section>
+      <section class="rc-baby" id="rcTmx" hidden>
+        <h4 class="rc-h">Con tu Thermomix TM21</h4>
+        <ul id="rcTmxNotes"></ul>
+      </section>
       <section class="rc-baby">
         <h4 class="rc-h">👶 Para el bebé</h4>
         <p id="rcBaby"></p>
@@ -454,9 +461,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="plan.js?v=21"></script>
-  <script src="recipes.js?v=21"></script>
-  <script src="weekplan.js?v=21"></script>
-  <script src="app.js?v=21"></script>
+  <script src="plan.js?v=22"></script>
+  <script src="recipes.js?v=22"></script>
+  <script src="weekplan.js?v=22"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>

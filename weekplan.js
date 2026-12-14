@@ -10,7 +10,9 @@ const MAIN_PROTEINS = ['PESCADO', 'LEGUMBRE', 'CARNE', 'HUEVO'];
 // Sin esquema (o si no pide proteína): comidas rotando legumbre, pescado y carne; cenas, pescado y huevo.
 const DEFAULT_LUNCH = ['LEGUMBRE', 'PESCADO', 'CARNE', 'LEGUMBRE', 'PESCADO', 'CARNE', 'LEGUMBRE'];
 const DEFAULT_DINNER = ['PESCADO', 'HUEVO', 'PESCADO', 'HUEVO', 'PESCADO', 'HUEVO', 'PESCADO'];
-const WP_DEFAULT_PREFS = { adults: 2, babies: 1, maxWeekday: 20, maxWeekend: 60 };
+// tmx: 0 no usar la Thermomix, 1 a veces, 2 siempre que se pueda.
+const WP_DEFAULT_PREFS = { adults: 2, babies: 1, maxWeekday: 20, maxWeekend: 60, tmx: 0 };
+const TMX_BONUS = [0, 1.2, 4];
 
 /** Generador pseudoaleatorio con semilla (misma semilla = misma semana). */
 function seededRandom(seed) {
@@ -74,11 +76,13 @@ const maxTimeFor = (d, prefs) => (d >= 5 ? prefs.maxWeekend : prefs.maxWeekday);
  * used: Set de ids ya usados esa semana (se penalizan para no repetir).
  */
 function candidatesFor(d, slot, need, prefs, used, rand) {
+  const tmxBonus = TMX_BONUS[+(prefs && prefs.tmx) || 0] || 0;
   const max = maxTimeFor(d, prefs);
   const score = r => {
     let s = need.others.filter(g => r.groups.includes(g)).length;
-    if (r.time <= max) s += 3;
+    if (r.time <= max) s += 10;   // el tiempo manda sobre las preferencias (Thermomix…)
     if (slot === 'CEN' && r.nutri) s += 0.6;
+    if (r.tmx) s += tmxBonus;
     // Una proteína de más (huevo en la comida del día que la cena ya es de huevo…) descuadra el esquema.
     if (need.prot.length) s -= 0.8 * recipeProteins(r).filter(g => !need.prot.includes(g)).length;
     if (used && used.has(r.id)) s -= 5;

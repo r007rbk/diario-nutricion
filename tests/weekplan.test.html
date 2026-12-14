@@ -66,5 +66,22 @@ eq('texto sin lo comprado', /Huevos/.test(shoppingText(list, new Set([item('Huev
 eq('ingredientes escalados', scaledIngredients(RECIPE['crema-huevo-duro'], 2.5).map(i => i.text), ['750 ml', '5', '100 g']);
 eq('fracciones', fracText(1.25) + '|' + fracText(0.5), '1 ¼|½');
 
+// ── Thermomix TM21 ──
+const tmx = RECIPES.filter(r => r.tmx);
+eq('al menos 15 recetas de Thermomix', tmx.length >= 15, true);
+eq('Thermomix para comida y para cena', ['COM', 'CEN'].every(s => tmx.some(r => r.slots.includes(s))), true);
+eq('pasos con tiempo y velocidad', tmx.every(r => r.steps.some(x => /\d+ (s|min) \/ .*vel \d/.test(x))), true);
+eq('las que cocinan llevan temperatura', tmx.filter(r => r.time > 5 && !r.steps.some(x => /\/\s*(\d+°|Varoma)\s*\/\s*vel \d/.test(x))).map(r => r.id), []);
+eq('TM21: nada de giro a la izquierda ni velocidad cuchara', tmx.filter(r => r.steps.some(x => /vel cuchara|velocidad cuchara|⟲|giro inverso/i.test(x))).map(r => r.id), []);
+eq('TM21: velocidades de 1 a 9', tmx.every(r => r.steps.every(x => (x.match(/vel (\d+)/g) || []).every(v => +v.slice(4) >= 1 && +v.slice(4) <= 9))), true);
+eq('las de Varoma lo avisan', tmx.filter(r => r.varoma && !/Varoma/.test(r.tip || '') && !/Varoma/.test(r.name)).map(r => r.id), []);
+const planTmx = generateWeek(scheme, { ...prefs, tmx: 2 }, 'semana-1');
+const nTmx = planTmx.days.flatMap(x => [x.COM, x.CEN]).filter(id => RECIPE[id].tmx).length;
+eq('"siempre que se pueda": más Thermomix que sin preferencia', nTmx >= 3, true);
+eq('sin Thermomix por defecto no se fuerza', generateWeek(scheme, prefs, 'semana-1').days.flatMap(x => [x.COM, x.CEN]).filter(id => RECIPE[id].tmx).length < nTmx, true);
+eq('con Thermomix, el tiempo máximo manda', planTmx.days.slice(0, 5).every(x => RECIPE[x.COM].time <= 20 || !candidatesFor(0, 'COM', { prot: [], others: [] }, prefs, null, null).some(r => r.time <= 20)), true);
+eq('Thermomix: tiempo activo menor que el total', tmx.every(r => r.active && r.active <= r.time), true);
+eq('con Thermomix sigue el esquema', planTmx.days.every((x, d) => RECIPE[x.CEN].groups.includes(d % 2 ? 'HUEVO' : 'PESCADO')), true);
+
 document.getElementById('out').textContent = results.join('\n');
 </script>

@@ -475,3 +475,4 @@ details.shop-sec summary { cursor: pointer; }
 .rc-baby p { margin: 0 0 6px; font-size: 14px; }
 .rc-baby summary { font-size: 13px; color: var(--muted); }
 .rc-baby ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+.chip.tmx { border-color: var(--accent); }

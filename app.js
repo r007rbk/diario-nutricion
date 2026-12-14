@@ -1,7 +1,7 @@
 'use strict';
 
 // Cambia junto con ?v= en index.html y VERSION en sw.js.
-const APP_VERSION = 21;
+const APP_VERSION = 22;
 // Versión del script de Google que necesita esta app (solo cambia cuando cambia Code.gs).
 const SCRIPT_REQUIRED = 10;
 
@@ -2428,9 +2428,11 @@ function setEatTab(tab) {
 }
 
 function timeBadge(r) {
-  return `⏱ ${r.time >= 60 ? `${Math.floor(r.time / 60)} h${r.time % 60 ? ` ${r.time % 60}'` : ''}` : `${r.time}'`}`;
+  const total = r.time >= 60 ? `${Math.floor(r.time / 60)} h${r.time % 60 ? ` ${r.time % 60}'` : ''}` : `${r.time}'`;
+  return `⏱ ${total}${r.active && r.active < r.time ? ` (tú ${r.active}')` : ''}`;
 }
-const groupIcons = r => r.groups.filter(g => GROUP[g]).map(g => GROUP[g].icon).join('');
+const groupIcons = r => r.groups.filter(g => GROUP[g]).map(g => GROUP[g].icon).join('') + (r.tmx ? ' · Thermomix' : '');
+const TMX_LABELS = ['No usarla', 'A veces', 'Siempre que se pueda'];
 
 function renderWeekPlan() {
   const start = state.wpStart;
@@ -2439,7 +2441,7 @@ function renderWeekPlan() {
   const needs = planNeeds(currentScheme());
   const today = todayIso();
   $('#wpLabel').textContent = weekLabel(start);
-  $('#wpPrefsSummary').textContent = `⚙︎ Entre semana: ${wpTimeLabel(prefs.maxWeekday).toLowerCase()} · finde: ${wpTimeLabel(prefs.maxWeekend).toLowerCase()} · ${prefs.adults} adulto${prefs.adults == 1 ? '' : 's'}${+prefs.babies ? ` + ${prefs.babies} bebé${prefs.babies == 1 ? '' : 's'}` : ''}`;
+  $('#wpPrefsSummary').textContent = `⚙︎ Entre semana: ${wpTimeLabel(prefs.maxWeekday).toLowerCase()} · finde: ${wpTimeLabel(prefs.maxWeekend).toLowerCase()} · ${prefs.adults} adulto${prefs.adults == 1 ? '' : 's'}${+prefs.babies ? ` + ${prefs.babies} bebé${prefs.babies == 1 ? '' : 's'}` : ''}${+prefs.tmx ? ' · Thermomix' : ''}`;
   $('#wpIntro').textContent = currentScheme()
     ? 'Comida y cena según el esquema de tu menú ideal y el tiempo que tienes. Toca un plato para ver la receta o cambiarlo.'
     : 'Sin esquema cargado: reparto estándar (legumbre, pescado y carne en comidas; pescado y huevo en cenas).';
@@ -2490,6 +2492,9 @@ function renderWpPrefs() {
     sel.innerHTML = '';
     WP_TIMES.forEach(t => { const o = el('option', '', wpTimeLabel(t)); o.value = t; o.selected = t === +val; sel.appendChild(o); });
   }
+  const tsel = $('#wpTmx');
+  tsel.innerHTML = '';
+  TMX_LABELS.forEach((t, i) => { const o = el('option', '', t); o.value = i; o.selected = i === +p.tmx; tsel.appendChild(o); });
   $('#wpAdults').value = p.adults;
   $('#wpBabies').value = p.babies;
 }
@@ -2497,12 +2502,13 @@ function renderWpPrefs() {
 function saveWpPrefs() {
   const p = {
     maxWeekday: +$('#wpMaxWeekday').value, maxWeekend: +$('#wpMaxWeekend').value,
-    adults: Math.max(1, +$('#wpAdults').value || 1), babies: Math.max(0, +$('#wpBabies').value || 0)
+    adults: Math.max(1, +$('#wpAdults').value || 1), babies: Math.max(0, +$('#wpBabies').value || 0),
+    tmx: +$('#wpTmx').value || 0
   };
   const old = wpPrefs();
   store.set('wp:prefs', p);
   // Si cambia el tiempo, se vuelve a proponer lo que queda de semana.
-  if (p.maxWeekday !== old.maxWeekday || p.maxWeekend !== old.maxWeekend) regenWeek();
+  if (p.maxWeekday !== old.maxWeekday || p.maxWeekend !== old.maxWeekend || p.tmx !== +old.tmx) regenWeek();
   else renderWeekPlan();
 }
 
@@ -2560,7 +2566,7 @@ async function shareShop() {
 // ── Recetas (ideas) ──
 
 function renderIdeas() {
-  const f = state.ideaFilter = state.ideaFilter || { time: 999, slot: '', prot: '' };
+  const f = state.ideaFilter = state.ideaFilter || { time: 999, slot: '', prot: '', tmx: '' };
   const chipRow = (box, options, key) => {
     const b = $(box);
     b.innerHTML = '';
@@ -2569,7 +2575,9 @@ function renderIdeas() {
   chipRow('#ideaTime', [[999, 'Todas'], ...TIME_BUCKETS.slice(0, -1).map(b => [b.max, b.label])], 'time');
   chipRow('#ideaSlot', [['', 'Comida y cena'], ['COM', 'Comida'], ['CEN', 'Cena']], 'slot');
   chipRow('#ideaProt', [['', 'Todas'], ...MAIN_PROTEINS.map(g => [g, groupLabel(g)])], 'prot');
-  const list = RECIPES.filter(r => r.time <= f.time && (!f.slot || r.slots.includes(f.slot)) && (!f.prot || r.groups.includes(f.prot)))
+  chipRow('#ideaTmx', [['', 'Con y sin Thermomix'], ['yes', 'Thermomix'], ['no', 'Sin Thermomix']], 'tmx');
+  const list = RECIPES.filter(r => r.time <= f.time && (!f.slot || r.slots.includes(f.slot)) && (!f.prot || r.groups.includes(f.prot))
+    && (!f.tmx || (f.tmx === 'yes') === !!r.tmx))
     .sort((a, b) => a.time - b.time || a.name.localeCompare(b.name, 'es'));
   const box = $('#ideaList');
   box.innerHTML = '';
@@ -2598,6 +2606,11 @@ function openRecipe(id, ctx) {
   badges.innerHTML = '';
   [timeBadge(r), r.level === 1 ? 'Fácil' : 'Media', ...PLAN_SLOTS.filter(s => r.slots.includes(s)).map(s => SLOT_NAME[s]), ...r.groups.filter(g => GROUP[g]).map(groupLabel)]
     .forEach(t => badges.appendChild(el('span', 'chip static', t)));
+  if (r.tmx) badges.appendChild(el('span', 'chip static tmx', r.varoma ? 'Thermomix TM21 + Varoma' : 'Thermomix TM21'));
+  $('#rcTmx').hidden = !r.tmx;
+  const tn = $('#rcTmxNotes');
+  tn.innerHTML = '';
+  if (r.tmx) TMX_NOTES.forEach(t => tn.appendChild(el('li', '', t)));
   $('#rcTip').textContent = r.tip ? `💡 ${r.tip}` : '';
   $('#rcTip').hidden = !r.tip;
   $('#rcIngTitle').textContent = `Ingredientes (${factor.toLocaleString('es')} raciones)`;
@@ -2675,7 +2688,7 @@ function initWeekPlanner() {
   $('#wpRegen').addEventListener('click', regenWeek);
   $('#wpToShop').addEventListener('click', () => setEatTab('shop'));
   renderWpPrefs();
-  ['#wpMaxWeekday', '#wpMaxWeekend', '#wpAdults', '#wpBabies'].forEach(id => $(id).addEventListener('change', saveWpPrefs));
+  ['#wpMaxWeekday', '#wpMaxWeekend', '#wpTmx', '#wpAdults', '#wpBabies'].forEach(id => $(id).addEventListener('change', saveWpPrefs));
   document.querySelectorAll('#shopSeg button').forEach(b => b.addEventListener('click', () => { state.shopFrom = b.dataset.from; renderShop(); }));
   $('#shopShare').addEventListener('click', shareShop);
   $('#shopReset').addEventListener('click', () => { store.set('wp:bought:' + state.wpStart, []); renderShop(); });
