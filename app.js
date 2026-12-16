@@ -1,7 +1,7 @@
 'use strict';
 
 // Cambia junto con ?v= en index.html y VERSION en sw.js.
-const APP_VERSION = 25;
+const APP_VERSION = 26;
 // Versión del script de Google que necesita esta app (solo cambia cuando cambia Code.gs).
 const SCRIPT_REQUIRED = 10;
 
@@ -2619,6 +2619,9 @@ function renderShop() {
     : `${weekLabel(start)}: ${n} productos para ${servingsFactor(wpPrefs()).toLocaleString('es')} raciones por comida. Toca para tachar lo que ya tienes en el carro.`;
   const box = $('#shopList');
   box.innerHTML = '';
+  const showMerc = typeof MERCADONA !== 'undefined' && store.get('wp:merc', true);
+  $('#shopMerc').checked = showMerc;
+  let total = 0, left = 0;
   sections.forEach(s => {
     const card = el(s.key === 'desp' ? 'details' : 'section', 'card shop-sec');
     card.appendChild(el(s.key === 'desp' ? 'summary' : 'h3', 'shop-title', s.label));
@@ -2637,10 +2640,58 @@ function renderShop() {
       if (it.text) row.appendChild(el('span', 'shop-qty', it.text));
       row.title = it.recipes.join(' · ');
       card.appendChild(row);
+      if (!showMerc) return;
+      const m = mercadonaPick(it);
+      card.appendChild(mercRow(m, row, s.key));
+      if (m && m.pick && s.key !== 'desp') { total += m.pick.cost; if (!bought.has(it.key)) left += m.pick.cost; }
     });
     box.appendChild(card);
   });
+  const sum = $('#shopTotal');
+  sum.hidden = !showMerc || from >= 7;
+  if (showMerc) {
+    sum.textContent = `🛒 Mercadona ≈ ${euro(total)}${left < total - 0.01 ? ` · te queda ≈ ${euro(left)}` : ''} (sin la despensa). Precios aproximados de la web del ${fmtShortDate(MERCADONA.date)}.`;
+  }
   state.shopSections = sections;
+}
+
+const euro = n => n.toLocaleString('es', { style: 'currency', currency: 'EUR' });
+const fmtShortDate = iso => { const x = parseIso(iso); return `${x.getDate()} ${MONTHS[x.getMonth()]}`; };
+const VERDICT_CHIP = { ok: ['✅', 'Etiqueta bien'], unknown: ['', ''], warn: ['⚠️', 'Con pegas'] };
+
+/** Producto de Mercadona debajo de un artículo de la lista: foto, nombre, cuántos, precio y etiqueta. */
+function mercRow(m, row, sec) {
+  const box = el('div', 'merc');
+  if (row.classList.contains('done')) box.classList.add('done');
+  row.querySelector('input').addEventListener('change', e => box.classList.toggle('done', e.target.checked));
+  if (!m) { box.appendChild(el('span', 'merc-none', 'No lo encuentro en la web de Mercadona')); return box; }
+  if (!m.pick) {
+    box.classList.add('bad');
+    box.appendChild(el('span', 'merc-none', `⛔ Ninguno recomendable en Mercadona: ${m.discarded.map(d => `${d.p.name} (${d.check.hits.filter(h => h.level !== 'info').flatMap(h => h.terms).slice(0, 3).join(', ')})`).join('; ')}`));
+    return box;
+  }
+  const { p, packs, cost, check } = m.pick;
+  const a = document.createElement('a');
+  a.className = 'merc-link';
+  a.href = p.url; a.target = '_blank'; a.rel = 'noopener';
+  if (p.img) { const img = document.createElement('img'); img.src = p.img; img.alt = ''; img.loading = 'lazy'; img.width = 48; img.height = 48; a.appendChild(img); }
+  const txt = el('span', 'merc-txt');
+  txt.appendChild(el('span', 'merc-name', p.name));
+  const size = p.units ? `${p.units} ud` : p.size ? (p.fmt === 'ud' ? `${p.size} ud` : `${p.size < 1 ? Math.round(p.size * 1000) + (p.fmt === 'l' ? ' ml' : ' g') : p.size.toLocaleString('es') + ' ' + p.fmt}`) : '';
+  txt.appendChild(el('span', 'merc-price', `${packs > 1 ? packs + ' × ' : ''}${euro(p.price)}${size ? ` (${p.approx ? '~' : ''}${size})` : ''}${packs > 1 ? ` ≈ ${euro(cost)}` : ''}`));
+  const [ic, lbl] = VERDICT_CHIP[check.verdict];
+  const bits = [];
+  if (ic && !(['fruta', 'pesc', 'carn'].includes(sec) && check.verdict === 'ok')) bits.push(`${ic} ${lbl}${check.verdict === 'warn' ? ': ' + check.hits.filter(h => h.level !== 'info').flatMap(h => h.terms).slice(0, 3).join(', ') : ''}`);
+  if (check.verdict === 'unknown' && !['fruta', 'pesc', 'carn'].includes(sec)) bits.push('ℹ️ La web no da los ingredientes: míralos en el envase');
+  if (m.note) bits.push(m.note);
+  if (m.discarded.length) {
+    const why = d => d.check.hits.filter(h => h.level !== 'info').flatMap(h => h.terms).slice(0, 2).join(', ');
+    bits.push(`⛔ Descartado: ${[...new Set(m.discarded.map(d => `${d.p.name} (${why(d)})`))].join(', ')}`);
+  }
+  if (bits.length) txt.appendChild(el('span', 'merc-check ' + check.verdict, bits.join(' · ')));
+  a.appendChild(txt);
+  box.appendChild(a);
+  return box;
 }
 
 async function shareShop() {
@@ -2788,6 +2839,7 @@ function initWeekPlanner() {
   ['#wpMaxWeekday', '#wpMaxWeekend', '#wpTmx', '#wpMaxTmx', '#wpAf', '#wpAdults', '#wpBabies'].forEach(id => $(id).addEventListener('change', saveWpPrefs));
   document.querySelectorAll('#shopSeg button').forEach(b => b.addEventListener('click', () => { state.shopFrom = b.dataset.from; renderShop(); }));
   $('#shopShare').addEventListener('click', shareShop);
+  $('#shopMerc').addEventListener('change', e => { store.set('wp:merc', e.target.checked); renderShop(); });
   $('#shopReset').addEventListener('click', () => { store.set('wp:bought:' + state.wpStart, []); renderShop(); });
   state.eatTab = store.get('eatTab', 'today');
 }

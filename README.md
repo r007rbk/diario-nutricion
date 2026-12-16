@@ -20,6 +20,7 @@ Móvil (app web instalada)  ──►  Google Apps Script  ──►  celda del 
 - **Revisar un producto:** lee el código de barras (o los ingredientes) y avisa si lleva ingredientes a evitar o limitar, con datos de Open Food Facts.
 - **Progreso:** líneas de color por comida y día (bien, regular, mal) por semana, mes o año.
 - **Microbiota:** indicador aparte por día (probiótico y prebióticos en comida y cena), ideas en ¿Qué como? y consejos en cada receta.
+- **Compra en Mercadona:** cada artículo de la lista con un producto de Mercadona (foto, precio aproximado y cuántos coger). La etiqueta se revisa con la lista de ingredientes a evitar: los malos se descartan. `python3 -I tools/mercadona.py` actualiza los productos y precios.
 - **Pautas básicas:** si un día no cumple el menú ideal pero sí, más o menos, las pautas básicas, cuenta como bien. El planificador respeta los límites de mercurio del pescado.
 - **Ajustes:** botones de comida y bebida, y diccionario de alimentos editables.
 - **Sin conexión:** los registros esperan en el móvil y se envían al recuperar la red.

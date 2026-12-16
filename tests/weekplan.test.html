@@ -5,6 +5,7 @@
 <script src="../plan.js"></script>
 <script src="../recipes.js"></script>
 <script src="../weekplan.js"></script>
+<script src="../mercadona.js"></script>
 <script>
 const results = [];
 function eq(name, got, want) {
@@ -153,6 +154,29 @@ applyPautas(sc1, { COM: 'Pasta' });
 eq('sin pautas el día se queda igual', sc1.day.level, 'bad');
 const pwk = pautasWeek([goodPautas, { COM: 'Garbanzos con espinacas', CEN: 'Merluza con patata' }]);
 eq('pautas de la semana', pwk.map(x => [x.g, x.n]), [['LEGUMBRE', 2], ['PESCADO', 1], ['HUEVO', 1], ['CARNE', 0]]);
+
+// ── Mercadona ──
+const fakeCat = { items: {
+  'Huevos': { p: [{ name: 'Huevos L', price: 3, size: 12, fmt: 'ud', ingr: '' }, { name: 'Huevos M', price: 1.8, size: 6, fmt: 'ud', ingr: '' }] },
+  'Atún al natural (lata)': { p: [{ name: 'Atún pack 6', price: 4.2, size: 0.48, fmt: 'kg', units: 6, ingr: 'Atún, agua y sal' }] },
+  'Tomate triturado': { p: [{ name: 'Con azúcar', price: 0.5, size: 0.4, fmt: 'kg', ingr: 'Tomate, azúcar, glutamato monosódico' }, { name: 'Natural', price: 0.9, size: 0.8, fmt: 'kg', ingr: 'Tomate y sal' }] },
+  'Pan integral': { p: [{ name: 'Pan mezcla', price: 1, size: 0.5, fmt: 'kg', ingr: 'Harina de trigo, harina integral, agua, aceite de girasol, sal' }] },
+  'Gambas peladas': { p: [{ name: 'Gambas', price: 6, size: null, bulk: 15, fmt: 'kg', ingr: 'Gamba' }] },
+  'Mostaza': { note: 'nota', p: [{ name: 'Mostaza mala', price: 1, size: 0.2, fmt: 'kg', ingr: 'Agua, azúcar, aspartamo' }] }
+} };
+const mp = (name, qty, unit) => mercadonaPick({ name, qty, unit }, fakeCat);
+eq('mercadona: 9 huevos → 1 docena', [mp('Huevos', 9, 'ud').pick.p.name, mp('Huevos', 9, 'ud').pick.packs], ['Huevos L', 1]);
+eq('mercadona: 5 huevos → media docena', mp('Huevos', 5, 'ud').pick.p.name, 'Huevos M');
+eq('mercadona: 7 latas → 2 packs de 6', [mp('Atún al natural (lata)', 7, 'ud').pick.packs, mp('Atún al natural (lata)', 7, 'ud').pick.cost], [2, 8.4]);
+eq('mercadona: descarta el de azúcar y glutamato', [mp('Tomate triturado', 300, 'g').pick.p.name, mp('Tomate triturado', 300, 'g').discarded.length], ['Natural', 1]);
+eq('mercadona: avisa de harina refinada y aceite de girasol', mp('Pan integral', 400, 'g').pick.check.verdict, 'warn');
+eq('mercadona: sin tamaño usa precio/kg', mp('Gambas peladas', 800, 'g').pick.packs, 2);
+eq('mercadona: todos malos → ninguno', [mp('Mostaza', 0, '').pick, mp('Mostaza', 0, '').note], [null, 'nota']);
+eq('mercadona: no está', mp('Tempeh', 100, 'g'), null);
+eq('mercadona: catálogo con la mayoría de ingredientes', Object.keys(MERCADONA.items).length >= 100, true);
+const realList = shoppingList(generateWeek(scheme, prefs, 'merc'), prefs).filter(sx => sx.key !== 'desp').flatMap(sx => sx.items);
+const picks = realList.map(it => mercadonaPick(it)).filter(m => m && m.pick);
+eq('mercadona: semana real con precios', picks.length >= realList.length * 0.8 && picks.every(m => m.pick.cost > 0 && m.pick.cost < 40), true);
 
 document.getElementById('out').textContent = results.join('\n');
 </script>

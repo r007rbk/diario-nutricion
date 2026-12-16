@@ -218,7 +218,7 @@ function shoppingList(plan, prefs, from = 0) {
     items: [...acc.values()].filter(it => it.sec === s.key)
       .map(it => {
         const qty = it.qty ? roundQty(it.qty, it.unit) : 0;
-        return { key: it.key, name: it.name, qty, unit: it.unit, text: formatQty(qty, it.unit), recipes: [...it.recipes] };
+        return { key: it.key, name: it.name, qty, unit: it.unit, sec: it.sec, text: formatQty(qty, it.unit), recipes: [...it.recipes] };
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'es'))
   })).filter(s => s.items.length);
@@ -234,3 +234,51 @@ function shoppingText(sections, bought) {
 }
 
 const timeBucket = t => TIME_BUCKETS.find(b => t <= b.max);
+
+// ───────────── Productos de Mercadona (mercadona.js) ─────────────
+// Gramos aproximados de una unidad cuando el producto se vende por peso.
+const UNIT_G = [
+  [/vasito/, 45], [/contramuslo/, 100], [/trucha/, 250], [/berenjena/, 350], [/calabacin/, 300], [/pepino/, 300],
+  [/pimiento/, 200], [/cebolla|cebolleta/, 150], [/puerro/, 150], [/tomate/, 150], [/aguacate/, 200], [/manzana/, 180],
+  [/lima/, 70], [/limon/, 120], [/zanahoria/, 80], [/patata/, 180], [/lechuga/, 400]
+];
+const unitGrams = name => (UNIT_G.find(([re]) => re.test(normText(name))) || [0, 150])[1];
+const VERDICT_RANK = { ok: 0, unknown: 1, warn: 2 };
+const FRESH_SECTIONS = ['fruta', 'pesc', 'carn'];
+
+/** Cuántos paquetes de un producto hacen falta para una cantidad de la lista (al menos 1). */
+function packsFor(p, it) {
+  const size = p.size || (p.bulk ? p.price / p.bulk : null);
+  const q = it.qty;
+  let need = 1;
+  if (!q || !size) need = 1;
+  else if (it.unit === 'g' || it.unit === 'ml') need = p.fmt === 'ud' ? 1 : q / 1000 / size;
+  else if (it.unit === 'ud') {
+    if (p.units) need = q / p.units;
+    else if (p.fmt === 'ud') need = q / size;
+    else need = q * unitGrams(it.name) / 1000 / size; // por peso: lo que pesa más o menos cada unidad
+  } else if (it.unit === 'rama') need = q / 8;
+  else need = q; // bolsa, manojo
+  return Math.max(1, Math.ceil(need - 0.08));
+}
+
+/**
+ * Producto de Mercadona para un artículo de la lista.
+ * Revisa la etiqueta con la lista de la nutricionista: descarta los «bad» y prefiere los que están bien,
+ * luego el más barato que llega a la cantidad.
+ * → { pick: {p, packs, cost, check}, discarded: [{p, check}], note } o null si no hay productos.
+ */
+function mercadonaPick(it, catalog = (typeof MERCADONA !== 'undefined' ? MERCADONA : null)) {
+  const entry = catalog && catalog.items[it.name];
+  if (!entry) return null;
+  // En fresco (fruta, verdura, pescado, carne) no hay etiqueta que revisar: sin ingredientes cuenta como bien.
+  const rank = r => (FRESH_SECTIONS.includes(it.sec) && r.check.verdict === 'unknown' ? 0 : VERDICT_RANK[r.check.verdict]);
+  const rows = entry.p.map(p => {
+    const check = analyzeIngredients(p.ingr);
+    const packs = packsFor(p, it);
+    return { p, check, packs, cost: Math.round(packs * p.price * 100) / 100 };
+  });
+  const good = rows.filter(r => r.check.verdict !== 'bad')
+    .sort((a, b) => rank(a) - rank(b) || a.cost - b.cost);
+  return { pick: good[0] || null, discarded: rows.filter(r => r.check.verdict === 'bad'), note: entry.note || '' };
+}

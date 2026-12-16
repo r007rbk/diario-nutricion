@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=25">
+  <link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body>
   <header class="topbar">
@@ -110,6 +110,8 @@
         <button type="button" data-from="all">Toda la semana</button>
       </div>
       <p class="hint eat-intro" id="shopIntro"></p>
+      <label class="switch-row"><input type="checkbox" id="shopMerc"> Productos de Mercadona (foto, precio y etiqueta revisada)</label>
+      <p class="hint shop-total" id="shopTotal" hidden></p>
       <div id="shopList"></div>
       <div class="actions wp-actions">
         <button type="button" class="ghost" id="shopReset">Desmarcar todo</button>
@@ -486,9 +488,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="plan.js?v=25"></script>
-  <script src="recipes.js?v=25"></script>
-  <script src="weekplan.js?v=25"></script>
-  <script src="app.js?v=25"></script>
+  <script src="plan.js?v=26"></script>
+  <script src="recipes.js?v=26"></script>
+  <script src="weekplan.js?v=26"></script>
+  <script src="mercadona.js?v=26"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>
