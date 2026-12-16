@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=24">
+  <link rel="stylesheet" href="styles.css?v=25">
 </head>
 <body>
   <header class="topbar">
@@ -87,6 +87,8 @@
         <label class="field">Tiempo máximo con Thermomix (cualquier día)
           <select id="wpMaxTmx"></select></label>
         <p class="hint">Con la Thermomix solo cuenta que esté lista a tiempo: la dejas cocinando y ya está.</p>
+        <label class="field">Recetas con freidora de aire
+          <select id="wpAf"></select></label>
         <div class="wp-people">
           <label class="field">Adultos <input type="number" id="wpAdults" min="1" max="8" inputmode="numeric"></label>
           <label class="field">Bebés o niños pequeños <input type="number" id="wpBabies" min="0" max="6" inputmode="numeric"></label>
@@ -139,7 +141,7 @@
       <span class="pdot todo"></span>Pendiente hoy <span class="pdot none"></span>Sin datos
     </p>
     <section class="card progress-help">
-      <p class="hint">Desayuno, comida y cena: verde si haces el plato Harvard (verdura + proteína + integral); si no, el menú ideal suma puntos. Media mañana, merienda y post-entreno: verde si es sano; el menú ideal suma. En rojo: algo no sano (refrescos, bollería, fritos, embutido, alcohol, zumos, dulces…) o una comida que tocaba y no está registrada. Entreno: verde si entrenaste. 🦠 Microbiota (aparte, no cuenta en la nota del día): verde con un probiótico en el día y algún prebiótico en comida y cena; ámbar si falta algo o hubo algo que la perjudica (carne roja, embutido, fritos, azúcar, edulcorantes…).</p>
+      <p class="hint">Desayuno, comida y cena: verde si haces el plato Harvard (verdura + proteína + integral); si no, el menú ideal suma puntos. Media mañana, merienda y post-entreno: verde si es sano; el menú ideal suma. En rojo: algo no sano (refrescos, bollería, fritos, embutido, alcohol, zumos, dulces…) o una comida que tocaba y no está registrada. Entreno: verde si entrenaste. 🦠 Microbiota (aparte, no cuenta en la nota del día): verde con un probiótico en el día y algún prebiótico en comida y cena; ámbar si falta algo o hubo algo que la perjudica (carne roja, embutido, fritos, azúcar, edulcorantes…). Día: si no cumple el menú ideal pero sí, más o menos, las pautas básicas (varias comidas, verdura en comida y cena, fruta y verdura, lácteos, integral, proteína y nada de la lista a evitar), cuenta como bien.</p>
       <label class="field">Valorado desde (inicio del esquema actual)
         <input type="date" id="progressSince">
       </label>
@@ -457,7 +459,7 @@
         <ul id="rcMicroTips"></ul>
       </section>
       <section class="rc-baby" id="rcTmx" hidden>
-        <h4 class="rc-h">Con tu Thermomix TM21</h4>
+        <h4 class="rc-h" id="rcTmxTitle">Con tu Thermomix TM21</h4>
         <ul id="rcTmxNotes"></ul>
       </section>
       <section class="rc-baby">
@@ -484,9 +486,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="plan.js?v=24"></script>
-  <script src="recipes.js?v=24"></script>
-  <script src="weekplan.js?v=24"></script>
-  <script src="app.js?v=24"></script>
+  <script src="plan.js?v=25"></script>
+  <script src="recipes.js?v=25"></script>
+  <script src="weekplan.js?v=25"></script>
+  <script src="app.js?v=25"></script>
 </body>
 </html>

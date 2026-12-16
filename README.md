@@ -16,10 +16,11 @@ Móvil (app web instalada)  ──►  Google Apps Script  ──►  celda del 
 - **Menú ideal:** compara lo registrado con el esquema de la hoja, por día y por semana.
 - **¿Qué como?:** propone comidas para cumplir el menú ideal.
 - **Planificador semanal:** propone comida y cena de la semana según el esquema y el tiempo que tienes, con receta paso a paso, adaptación para bebé y lista de la compra.
-- **Recetas:** ideas de plato Harvard filtradas por tiempo (≤5', ≤10', ≤20', ≤30'), comida o cena, proteína y Thermomix (recetas escritas para los mandos de la TM21, con Varoma).
+- **Recetas:** ideas de plato Harvard filtradas por tiempo (≤5', ≤10', ≤20', ≤30'), comida o cena, proteína y aparato: Thermomix (recetas escritas para los mandos de la TM21, con Varoma) o freidora de aire.
 - **Revisar un producto:** lee el código de barras (o los ingredientes) y avisa si lleva ingredientes a evitar o limitar, con datos de Open Food Facts.
 - **Progreso:** líneas de color por comida y día (bien, regular, mal) por semana, mes o año.
 - **Microbiota:** indicador aparte por día (probiótico y prebióticos en comida y cena), ideas en ¿Qué como? y consejos en cada receta.
+- **Pautas básicas:** si un día no cumple el menú ideal pero sí, más o menos, las pautas básicas, cuenta como bien. El planificador respeta los límites de mercurio del pescado.
 - **Ajustes:** botones de comida y bebida, y diccionario de alimentos editables.
 - **Sin conexión:** los registros esperan en el móvil y se envían al recuperar la red.
 

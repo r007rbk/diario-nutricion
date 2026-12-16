@@ -487,3 +487,5 @@ details.shop-sec summary { cursor: pointer; }
 .rc-micro p { margin: 0 0 6px; font-size: 14px; }
 .rc-micro ul { margin: 0; padding-left: 18px; font-size: 13px; }
 .plabel.pmicro { font-size: 12px; }
+.chip.hg.high { border-color: var(--err); }
+.chip.hg.mod { border-color: var(--warn); }

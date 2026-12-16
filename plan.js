@@ -727,6 +727,84 @@ function microBonus(text, want) {
   return b;
 }
 
+// ───────────── Pautas básicas (documento de la nutricionista) ─────────────
+// El menú ideal manda. Las pautas son la base: si un día no cumple el menú ideal pero sí,
+// más o menos, las pautas básicas, ese día está bien.
+const PAUTAS_AVOID = [
+  ['carnes grasas', /\b(cerdo|cordero|panceta|torreznos?|codillo|costillas? de cerdo|pato|perdiz|codorniz|faisan|jabali|venado|ciervo)\b/],
+  ['salsas', /\b(mayonesa|ketchup|alioli|salsa (barbacoa|rosa|brava|tartara|cesar|carbonara|de queso)|bravas)\b/],
+  ['precocinados', /\b(precocinad\w*|congelad[oa]s? de (pizza|lasana)|lasana congelada|pizza congelada|platos? preparad\w*|nuggets?|san jacobos?|fingers?)\b/]
+];
+const PAUTAS_DAILY = { veggiesFruit: 5, dairy: 2, meals: 4 };
+const WHOLE_OR_POTATO_RE = /\b(integral(es)?|avena|quinoa|centeno|espelta|trigo sarraceno|mijo|bulgur|salvado|weetabix|patatas?|boniatos?|batatas?|cous ?cous|cuscus)\b/;
+
+/** Cosas de la lista «a evitar» de las pautas: las no sanas de siempre más carnes grasas, salsas y precocinados. */
+function pautasAvoid(text) {
+  const t = normText(text);
+  const out = unhealthyItems(text);
+  PAUTAS_AVOID.forEach(([l, re]) => { if (re.test(t) && !out.includes(l)) out.push(l); });
+  return out;
+}
+
+/**
+ * Pautas básicas de un día: [{key, label, ok}] y ok global.
+ * «Más o menos»: nada de la lista a evitar y como mucho un punto sin cumplir.
+ */
+function pautasDay(slots, overrides) {
+  const food = FOOD_SLOT_KEYS.filter(k => String(slots[k] || '').trim());
+  const pieces = food.flatMap(k => classifyMeal(slots[k], overrides).pieces);
+  const count = g => pieces.filter(p => p.groups.includes(g)).length;
+  const groupsOf = k => classifyMeal(slots[k] || '', overrides).groups;
+  const allText = food.map(k => slots[k]).join('\n');
+  const avoid = pautasAvoid(allText);
+  const checks = [
+    { key: 'ingestas', label: `Varias ingestas (${food.length})`, ok: food.length >= PAUTAS_DAILY.meals },
+    { key: 'verdura', label: 'Verdura en comida y cena', ok: ['COM', 'CEN'].every(k => groupsOf(k).includes('VERDURA')) },
+    { key: 'frutaVerdura', label: `Fruta y verdura: ${count('FRUTA') + count('VERDURA')} de 5`, ok: count('FRUTA') + count('VERDURA') >= PAUTAS_DAILY.veggiesFruit },
+    { key: 'lacteos', label: `Lácteos: ${count('LACTEO')} de 2–3`, ok: count('LACTEO') >= PAUTAS_DAILY.dairy },
+    { key: 'integral', label: 'Hidrato integral (o patata)', ok: food.some(k => groupsOf(k).includes('CHO') && WHOLE_OR_POTATO_RE.test(normText(slots[k]))) },
+    { key: 'proteina', label: 'Proteína en comida y cena', ok: ['COM', 'CEN'].every(k => groupsOf(k).some(g => ['PESCADO', 'CARNE', 'HUEVO', 'LEGUMBRE'].includes(g))) }
+  ];
+  const fails = checks.filter(c => !c.ok).length;
+  return { checks, avoid, ok: !!food.length && !avoid.length && fails <= 1 };
+}
+
+/**
+ * El menú ideal manda, pero si el día no lo cumple y sí cumple, más o menos, las pautas básicas,
+ * el día cuenta como bien (sin tocar las filas de cada comida).
+ */
+function applyPautas(sc, slots, overrides) {
+  if (!sc.day || sc.day.score == null || sc.day.level === 'good') return sc;
+  const p = pautasDay(slots, overrides);
+  if (!p.ok) return sc;
+  sc.day = { ...sc.day, menuScore: sc.day.score, score: Math.max(sc.day.score, 0.85), level: 'good', pautas: p };
+  return sc;
+}
+
+/** Pautas de la semana (hasta hoy): raciones de legumbre, pescado, huevo y carne frente a la pauta. */
+const PAUTAS_WEEK = [
+  { g: 'LEGUMBRE', label: 'Legumbre', min: 3, max: 4 },
+  { g: 'PESCADO', label: 'Pescado', min: 1, max: 4 },
+  { g: 'HUEVO', label: 'Huevo', min: 4, max: null, unitWord: 'huevos' },
+  { g: 'CARNE', label: 'Carne magra', min: 0, max: 3 }
+];
+function pautasWeek(daysSlots, overrides) {
+  const n = {};
+  daysSlots.forEach(slots => FOOD_SLOT_KEYS.forEach(k => {
+    if (!String(slots[k] || '').trim()) return;
+    classifyMeal(slots[k], overrides).groups.forEach(g => { n[g] = (n[g] || 0) + 1; });
+  }));
+  return PAUTAS_WEEK.map(p => ({ ...p, n: n[p.g] || 0, ok: (n[p.g] || 0) >= p.min && (p.max == null || (n[p.g] || 0) <= p.max) }));
+}
+
+// Mercurio (tabla de las pautas): moderado, 1–2 veces por semana; alto, como mucho 3 al mes.
+// Una lata de atún tiene 0,46 ppm según el mismo documento: cuenta como alto.
+const MERCURY = [
+  { key: 'high', label: 'mercurio alto: como mucho 3 veces al mes', max: 1, re: /\b(atun|bonito|caballa|mero|emperador|pez espada|lucio|tiburon|cazon)\b/ },
+  { key: 'mod', label: 'mercurio moderado: 1–2 veces por semana', max: 2, re: /\b(lubina|bacalao|rape|carpa|halibut|langosta)\b/ }
+];
+const mercuryOf = text => MERCURY.find(m => m.re.test(normText(text))) || null;
+
 // ───────────── Ingredientes a evitar o limitar (lista de la nutricionista) ─────────────
 // Cada grupo tiene palabras (sobre texto sin acentos y en minúsculas) y números E.
 // bad = evitar; limit = limitar; info = solo aviso (no cambia el veredicto).

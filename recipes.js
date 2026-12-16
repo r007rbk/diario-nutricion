@@ -814,4 +814,183 @@ RECIPES.push({
   micro: 'Alcachofa y puerro: fructanos, de los prebióticos que pide el documento.'
 });
 
+// ───────────── Freidora de aire ─────────────
+// Las marcadas con nutri: true son ideas del recetario de freidora de tu nutricionista (con cantidades y pasos de la app).
+const AF_NOTES = [
+  'No llenes la cesta: en una sola capa queda crujiente; si no cabe, hazlo en dos tandas.',
+  'Con un spray o una cucharadita de aceite de oliva basta.',
+  'Agita la cesta o da la vuelta a mitad de tiempo.',
+  'Los tiempos son orientativos: cada freidora calienta distinto.'
+];
+
+RECIPES.push(
+  {
+    id: 'af-berenjenas-rellenas', name: 'Berenjenas rellenas de atún y soja texturizada en freidora', slots: ['COM'], time: 35, active: 15, level: 2, af: true, nutri: true,
+    groups: ['PESCADO', 'LEGUMBRE', 'VERDURA', 'LACTEO', 'CHO'],
+    ing: [['Berenjena', 0.5, 'ud', 'fruta'], ['Atún al natural (lata)', 0.5, 'ud', 'cons'], ['Soja texturizada fina', 15, 'g', 'cons'],
+      ['Pisto (bote o brik)', 80, 'g', 'cons'], ['Cebolla', 0.25, 'ud', 'fruta'], ['Queso rallado', 15, 'g', 'lact'], ['Pan integral', 30, 'g', 'pan'],
+      ['Orégano', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Parte las berenjenas por la mitad a lo largo y hazles cortes en rejilla sin llegar a la piel. Un hilo de aceite.',
+      'Freidora a 180 °C unos 20 min, hasta que la carne esté blanda.', 'Mientras, hidrata la soja texturizada 10 min en agua caliente y escúrrela.',
+      'Pocha la cebolla, añade pisto, soja y atún. Saca la carne de la berenjena con una cuchara y mézclala con el relleno.',
+      'Rellena las pieles, queso por encima y 4–5 min a 200 °C para gratinar.'],
+    baby: 'Relleno chafado con poco queso; sin la piel de la berenjena. Atún, como mucho una vez por semana.'
+  },
+  {
+    id: 'af-pimientos-patata-sardinillas', name: 'Pimientos asados en freidora con patata y sardinillas', slots: ['CEN'], time: 35, active: 10, level: 1, af: true, nutri: true,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Pimiento rojo', 1, 'ud', 'fruta'], ['Patata', 150, 'g', 'fruta'], ['Sardinillas en aceite de oliva (lata)', 1, 'ud', 'cons'],
+      ['Ajo', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Lava y seca los pimientos enteros (opcional: untados con muy poco aceite).',
+      'Freidora a 180 °C 20–30 min, dándoles la vuelta un par de veces. Los últimos 15 min, la patata en rodajas al lado.',
+      'Deja los pimientos tapados 10 min, pélalos y córtalos en tiras con su jugo.', 'Monta patata, pimiento, un poco de ajo picado y las sardinillas.'],
+    baby: 'Pimiento asado y patata chafados; sardina fresca en vez de la de lata.',
+    tip: 'Es la cena de pimiento, patata y sardinillas que recomienda tu nutricionista, con los pimientos asados en freidora. Haz pimientos de más: duran 4–5 días en la nevera.'
+  },
+  {
+    id: 'af-gambas-crujientes', name: 'Gambas crujientes con pan integral, ensalada y patata', slots: ['CEN', 'COM'], time: 20, level: 1, af: true, nutri: true,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Gambas o langostinos pelados', 120, 'g', 'cong'], ['Pan integral tostado o picos integrales', 20, 'g', 'pan'], ['Huevos', 0.25, 'ud', 'lact'],
+      ['Patata', 120, 'g', 'fruta'], ['Ensalada verde (bolsa)', 0.5, 'bolsa', 'fruta'], ['Tomate', 1, 'ud', 'fruta'], ['Pimentón dulce', 0, '', 'desp'],
+      ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Tritura el pan tostado o los picos integrales con pimentón.', 'Pasa las gambas por huevo batido y luego por el pan rallado.',
+      'Patata en gajos finos a 190 °C 15 min; las gambas los últimos 6–8 min, hasta que estén doradas.', 'Con ensalada y tomate.'],
+    baby: 'Gambas bien hechas y picadas, sin rebozado (si ya ha tomado marisco sin problema).'
+  },
+  {
+    id: 'af-berenjepizza', name: 'Berenjepizza con atún y mozzarella', slots: ['CEN', 'COM'], time: 25, level: 1, af: true, nutri: true,
+    groups: ['PESCADO', 'VERDURA', 'LACTEO', 'CHO'],
+    ing: [['Berenjena', 0.5, 'ud', 'fruta'], ['Tomate triturado', 60, 'g', 'cons'], ['Mozzarella fresca', 40, 'g', 'lact'],
+      ['Atún al natural (lata)', 0.5, 'ud', 'cons'], ['Champiñones laminados', 50, 'g', 'fruta'], ['Cebolla', 0.25, 'ud', 'fruta'],
+      ['Pan integral', 40, 'g', 'pan'], ['Orégano', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Corta la berenjena en rodajas de 1 cm, pincélalas con aceite y hazlas a 180 °C 8 min.',
+      'Pon encima tomate, mozzarella, atún, champiñón y cebolla muy fina; orégano.', 'Otros 8–10 min a 180 °C hasta que el queso se funda.',
+      'Con pan integral.'],
+    baby: 'Rodajas cortadas en tiras, con poco queso y sin atún o con muy poco.'
+  },
+  {
+    id: 'af-ensalada-calabaza', name: 'Ensalada templada de calabaza asada, garbanzos y quinoa', slots: ['COM'], time: 25, active: 10, level: 1, af: true, nutri: true,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO', 'LACTEO'],
+    ing: [['Calabaza en dados', 200, 'g', 'fruta'], ['Garbanzos cocidos (bote)', 100, 'g', 'cons'], ['Vasito de quinoa', 1, 'ud', 'pan'],
+      ['Canónigos o rúcula', 0.5, 'bolsa', 'fruta'], ['Queso fresco', 30, 'g', 'lact'], ['Yogur natural', 0.5, 'ud', 'lact'], ['Limón', 0.25, 'ud', 'fruta'],
+      ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Calabaza en dados con 1 cucharadita de aceite y pimienta: 175 °C 15–18 min, agitando la cesta un par de veces.',
+      'Los últimos 8 min, añade los garbanzos secos para que queden crujientes.', 'Salsa: yogur, limón y un poco de aceite.',
+      'Monta hojas, quinoa, calabaza, garbanzos y queso fresco, con la salsa.'],
+    baby: 'Calabaza y garbanzos chafados con quinoa y un poco de yogur.'
+  },
+  {
+    id: 'af-salmon-papillote', name: 'Salmón en papillote con calabacín y zanahoria en freidora', slots: ['CEN', 'COM'], time: 25, level: 1, af: true, nutri: true,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Salmón (lomo)', 130, 'g', 'pesc'], ['Calabacín', 0.5, 'ud', 'fruta'], ['Zanahoria', 1, 'ud', 'fruta'], ['Tomates cherry', 4, 'ud', 'fruta'],
+      ['Patata', 120, 'g', 'fruta'], ['Limón', 0.25, 'ud', 'fruta'], ['Ajo', 0, '', 'desp'], ['Perejil', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Con un pelador, saca tiras finas de calabacín y zanahoria. Patata en rodajas muy finas.',
+      'Sobre papel de horno: patata, tiras de verdura, el salmón, cherry, ajo y perejil picados, una rodaja de limón y un hilo de aceite.',
+      'Cierra el paquete como un sobre. Freidora precalentada 2 min a 180 °C y 20 min a 180 °C.',
+      'Si te gusta tostado, abre el paquete y dale 2 min a 200 °C.'],
+    baby: 'Salmón sin espinas desmigado con la verdura y la patata chafadas.'
+  },
+  {
+    id: 'af-calamares', name: 'Calamares a la andaluza en freidora con ensalada y patata', slots: ['CEN', 'COM'], time: 30, level: 2, af: true, nutri: true,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Calamar limpio', 150, 'g', 'pesc'], ['Harina integral', 15, 'g', 'pan'], ['Lima o limón', 0.25, 'ud', 'fruta'], ['Patata', 120, 'g', 'fruta'],
+      ['Ensalada verde (bolsa)', 0.5, 'bolsa', 'fruta'], ['Ajo', 0, '', 'desp'], ['Perejil', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Trocea el calamar en anillas y mézclalo con zumo de lima, ajo y perejil muy picados.',
+      'Precalienta la freidora 2 min a 180 °C. Reboza las anillas en la harina y sacude el exceso.',
+      'Unos 20 min a 170–180 °C, agitando la cesta a los 10 min y otra vez a los 15.', 'Mientras, patata cocida al microondas 7 min. Con ensalada.'],
+    baby: 'El calamar es duro para él: dale patata con un poco de pescado blanco o un trocito muy picado.'
+  },
+  {
+    id: 'af-empanadillas-express', name: 'Empanadillas exprés de atún, huevo y pisto', slots: ['COM'], time: 15, level: 1, af: true, nutri: true,
+    groups: ['PESCADO', 'HUEVO', 'VERDURA', 'CHO'],
+    ing: [['Tortillas de trigo integral', 2, 'ud', 'pan'], ['Pisto (bote o brik)', 60, 'g', 'cons'], ['Huevos', 0.5, 'ud', 'lact'],
+      ['Atún al natural (lata)', 0.5, 'ud', 'cons'], ['Ensalada verde (bolsa)', 0.5, 'bolsa', 'fruta'], ['Orégano', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Cuece los huevos 10 min (o usa huevos ya cocidos) y pícalos.', 'Mezcla huevo, atún escurrido, pisto y orégano.',
+      'Rellena media tortilla, dóblala y aprieta los bordes (humedécelos un poco). Para mini empanadillas, corta círculos con un vaso.',
+      'Pincela con aceite y 5 min a 180 °C. Con ensalada.'],
+    baby: 'Relleno chafado; la tortilla en trocitos pequeños.'
+  },
+  {
+    id: 'af-varitas-merluza', name: 'Varitas de merluza caseras con patatas gajo', slots: ['CEN', 'COM'], time: 25, level: 1, af: true, nutri: true,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Merluza (lomos)', 150, 'g', 'pesc'], ['Pan integral tostado o picos integrales', 20, 'g', 'pan'], ['Huevos', 0.25, 'ud', 'lact'],
+      ['Patata', 150, 'g', 'fruta'], ['Ensalada verde (bolsa)', 0.5, 'bolsa', 'fruta'], ['Tomate', 1, 'ud', 'fruta'], ['Pimentón dulce', 0, '', 'desp'],
+      ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Patata en gajos con 1 cucharadita de aceite: 190 °C 10 min.',
+      'Corta la merluza sin piel ni espinas en tiras. Pásalas por huevo y por pan integral triturado con pimentón.',
+      'Pulveriza con aceite y ponlas junto a la patata, sin amontonar: 180 °C 8–10 min, hasta que estén doradas.', 'Con ensalada y tomate.'],
+    baby: 'Las varitas son perfectas para que coma solo: sin sal y bien hechas por dentro.',
+    tip: 'Puedes hacer de más y congelarlas crudas ya rebozadas.'
+  },
+  {
+    id: 'af-pollo-boniato-brocoli', name: 'Contramuslos de pollo con boniato y brócoli en freidora', slots: ['COM'], time: 30, active: 10, level: 1, af: true,
+    groups: ['CARNE', 'VERDURA', 'CHO'],
+    ing: [['Contramuslos de pollo sin piel', 2, 'ud', 'carn'], ['Boniato', 150, 'g', 'fruta'], ['Brócoli', 150, 'g', 'fruta'], ['Cebolla morada', 0.25, 'ud', 'fruta'],
+      ['Pimentón dulce', 0, '', 'desp'], ['Ajo', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Adoba el pollo con pimentón, ajo y un poco de aceite.', 'Boniato en dados y cebolla en gajos: 190 °C 10 min.',
+      'Añade el pollo: 12 min a 190 °C. Dale la vuelta y añade el brócoli en ramilletes: 8 min más.'],
+    baby: 'Pollo desmigado, boniato chafado y el corazón del brócoli tierno.'
+  },
+  {
+    id: 'af-garbanzos-verduras-asadas', name: 'Verduras asadas con garbanzos crujientes y cuscús integral', slots: ['COM'], time: 25, active: 10, level: 1, af: true,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO'],
+    ing: [['Garbanzos cocidos (bote)', 120, 'g', 'cons'], ['Calabacín', 0.5, 'ud', 'fruta'], ['Pimiento rojo', 0.5, 'ud', 'fruta'], ['Cebolla', 0.5, 'ud', 'fruta'],
+      ['Cuscús integral', 50, 'g', 'pan'], ['Comino', 0, '', 'desp'], ['Pimentón dulce', 0, '', 'desp'], ['Yogur natural', 0.5, 'ud', 'lact'],
+      ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Seca bien los garbanzos lavados y mézclalos con comino, pimentón y un poco de aceite.',
+      'Verduras en trozos: 190 °C 8 min. Añade los garbanzos: 10–12 min más, agitando.',
+      'Cuscús: cúbrelo con el mismo volumen de agua hirviendo, tapa 5 min y suéltalo con un tenedor.', 'Sirve con un poco de yogur por encima.'],
+    baby: 'Garbanzos sin tostar (o chafados): enteros y crujientes son peligrosos para él.'
+  },
+  {
+    id: 'af-tortilla-patata-calabacin', name: 'Tortilla de patata y calabacín con la patata en freidora', slots: ['CEN'], time: 30, active: 10, level: 2, af: true,
+    groups: ['HUEVO', 'VERDURA', 'CHO'],
+    ing: [['Huevos', 2, 'ud', 'lact'], ['Patata', 150, 'g', 'fruta'], ['Calabacín', 0.25, 'ud', 'fruta'], ['Cebolla', 0.25, 'ud', 'fruta'],
+      ['Ensalada verde (bolsa)', 0.5, 'bolsa', 'fruta'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Patata en láminas finas, cebolla y calabacín en dados con 1 cucharadita de aceite: 170 °C 15–18 min, agitando, hasta que estén tiernos (no fritos).',
+      'Mézclalo con los huevos batidos.', 'Cuaja en sartén antiadherente 3 min por cada lado (o en un molde dentro de la freidora, 160 °C 10–12 min).',
+      'Con ensalada.'],
+    baby: 'Su trozo bien cuajado por dentro, en tiras.',
+    tip: 'Tortilla de patata sin freír la patata.'
+  },
+  {
+    id: 'af-dorada-patatas', name: 'Dorada con patatas y cebolla en freidora', slots: ['CEN', 'COM'], time: 30, active: 8, level: 1, af: true,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Dorada en filetes', 150, 'g', 'pesc'], ['Patata', 150, 'g', 'fruta'], ['Cebolla', 0.5, 'ud', 'fruta'], ['Pimiento verde', 0.25, 'ud', 'fruta'],
+      ['Limón', 0.25, 'ud', 'fruta'], ['Ajo', 0, '', 'desp'], ['Perejil', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Patata en rodajas finas, cebolla y pimiento en tiras con 1 cucharadita de aceite: 180 °C 15 min.',
+      'Pon los filetes encima, con ajo y perejil picados: 8–10 min a 180 °C.', 'Limón al servir.'],
+    baby: 'Desmiga la dorada con cuidado de las espinas; patata chafada.'
+  },
+  {
+    id: 'af-tofu-crujiente', name: 'Tofu crujiente con verduras salteadas y arroz integral', slots: ['COM'], time: 25, level: 1, af: true,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO'],
+    ing: [['Tofu firme', 120, 'g', 'lact'], ['Maicena', 5, 'g', 'desp'], ['Verduras para wok (congeladas)', 200, 'g', 'cong'],
+      ['Vasito de arroz integral', 1, 'ud', 'pan'], ['Salsa de soja baja en sal', 0, '', 'desp'], ['Sésamo', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Seca bien el tofu, córtalo en dados y rebózalo en una pizca de maicena.', 'Pulveriza con aceite: 200 °C 12–15 min, agitando a mitad.',
+      'Saltea las verduras 5 min en sartén y calienta el arroz.', 'Junta todo con un chorrito de soja y sésamo.'],
+    baby: 'Tofu en dados blandos (sin la parte más crujiente), sin soja; sésamo solo molido.'
+  },
+  {
+    id: 'af-fajitas-pollo', name: 'Fajitas de pollo y pimientos en freidora', slots: ['COM'], time: 25, level: 1, af: true,
+    groups: ['CARNE', 'VERDURA', 'CHO'],
+    ing: [['Pechuga de pollo', 120, 'g', 'carn'], ['Pimiento rojo', 0.5, 'ud', 'fruta'], ['Pimiento verde', 0.5, 'ud', 'fruta'], ['Cebolla', 0.5, 'ud', 'fruta'],
+      ['Tortillas de trigo integral', 2, 'ud', 'pan'], ['Aguacate', 0.25, 'ud', 'fruta'], ['Comino', 0, '', 'desp'], ['Pimentón dulce', 0, '', 'desp'],
+      ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Corta pollo, pimientos y cebolla en tiras y mézclalos con comino, pimentón y 1 cucharadita de aceite.',
+      '190 °C 15 min, agitando un par de veces.', 'Calienta las tortillas 1 min en la freidora.', 'Rellena con el pollo, las verduras y aguacate.'],
+    baby: 'Tiras de pollo blandas, pimiento muy hecho y aguacate chafado.'
+  },
+  {
+    id: 'af-huevos-patata-esparragos', name: 'Huevos al plato con patata y espárragos en freidora', slots: ['CEN'], time: 25, active: 8, level: 1, af: true,
+    groups: ['HUEVO', 'VERDURA', 'CHO'],
+    ing: [['Huevos', 2, 'ud', 'lact'], ['Patata', 130, 'g', 'fruta'], ['Espárragos trigueros', 0.5, 'manojo', 'fruta'], ['Tomates cherry', 4, 'ud', 'fruta'],
+      ['Pimentón dulce', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Patata en dados pequeños con 1 cucharadita de aceite: 190 °C 12 min.',
+      'Pásala a una cazuelita que quepa en la cesta, con los trigueros troceados y los cherry: 5 min a 180 °C.',
+      'Casca los huevos encima, pimentón: 160 °C 5–7 min, hasta que la clara esté cuajada.'],
+    baby: 'Su huevo más hecho, con la yema cuajada; espárragos y patata chafados.'
+  }
+);
+
 RECIPES.forEach(r => { RECIPE[r.id] = r; });

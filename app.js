@@ -1,7 +1,7 @@
 'use strict';
 
 // Cambia junto con ?v= en index.html y VERSION en sw.js.
-const APP_VERSION = 24;
+const APP_VERSION = 25;
 // Versión del script de Google que necesita esta app (solo cambia cuando cambia Code.gs).
 const SCRIPT_REQUIRED = 10;
 
@@ -1275,6 +1275,7 @@ function progressDays(from, to) {
     const sc = scoreDay(ev, view.slots, d === today ? 'today' : 'past', harvardScore);
     const cfg = state.config || {};
     applyLevelOverrides(sc, view.slots, d, cfg.LEVEL_DAYS, cfg.LEVEL_DISHES);
+    applyPautas(sc, view.slots, state.overrides);
     const micro = microbiotaDay(view.slots, d === today ? 'today' : 'past', state.overrides);
     out.push({ date: d, known: view.known, slots: view.slots, ...sc, micro });
   }
@@ -1374,6 +1375,7 @@ function renderProgress() {
     const when = `${WEEKDAYS[x.getDay()]} ${x.getDate()} ${MONTHS[x.getMonth()]}`;
     if (d.off) return `${when}: ${LEVEL_TEXT.off}`;
     if (d.future || !d.day) return `${when}: —`;
+    if (d.day.pautas) return `${when}: bien por pautas básicas (menú ideal ${pct(d.day.menuScore)})`;
     return `${when}: ${LEVEL_TEXT[d.day.level]}${d.day.score != null ? ' · ' + pct(d.day.score) : ''}`;
   };
   const levelOfDay = d => (d.off ? 'off' : d.future || !d.day ? 'future' : !d.known && d.day.level === 'none' ? 'loading' : d.day.level);
@@ -2516,7 +2518,7 @@ function timeBadge(r) {
   const total = r.time >= 60 ? `${Math.floor(r.time / 60)} h${r.time % 60 ? ` ${r.time % 60}'` : ''}` : `${r.time}'`;
   return `⏱ ${total}${r.active && r.active < r.time ? ` (tú ${r.active}')` : ''}`;
 }
-const groupIcons = r => r.groups.filter(g => GROUP[g]).map(g => GROUP[g].icon).join('') + (r.tmx ? ' · Thermomix' : '');
+const groupIcons = r => r.groups.filter(g => GROUP[g]).map(g => GROUP[g].icon).join('') + (r.tmx ? ' · Thermomix' : '') + (r.af ? ' · Freidora' : '');
 const TMX_LABELS = ['No usarla', 'A veces', 'Siempre que se pueda'];
 
 function renderWeekPlan() {
@@ -2526,7 +2528,7 @@ function renderWeekPlan() {
   const needs = planNeeds(currentScheme());
   const today = todayIso();
   $('#wpLabel').textContent = weekLabel(start);
-  $('#wpPrefsSummary').textContent = `⚙︎ Entre semana: ${wpTimeLabel(prefs.maxWeekday).toLowerCase()} · finde: ${wpTimeLabel(prefs.maxWeekend).toLowerCase()} · ${prefs.adults} adulto${prefs.adults == 1 ? '' : 's'}${+prefs.babies ? ` + ${prefs.babies} bebé${prefs.babies == 1 ? '' : 's'}` : ''}${+prefs.tmx ? ` · Thermomix: ${wpTimeLabel(prefs.maxTmx).toLowerCase()}` : ''}`;
+  $('#wpPrefsSummary').textContent = `⚙︎ Entre semana: ${wpTimeLabel(prefs.maxWeekday).toLowerCase()} · finde: ${wpTimeLabel(prefs.maxWeekend).toLowerCase()} · ${prefs.adults} adulto${prefs.adults == 1 ? '' : 's'}${+prefs.babies ? ` + ${prefs.babies} bebé${prefs.babies == 1 ? '' : 's'}` : ''}${+prefs.tmx ? ` · Thermomix: ${wpTimeLabel(prefs.maxTmx).toLowerCase()}` : ''}${+prefs.af ? ' · freidora de aire' : ''}`;
   $('#wpIntro').textContent = currentScheme()
     ? 'Comida y cena según el esquema de tu menú ideal y el tiempo que tienes. Toca un plato para ver la receta o cambiarlo.'
     : 'Sin esquema cargado: reparto estándar (legumbre, pescado y carne en comidas; pescado y huevo en cenas).';
@@ -2580,6 +2582,9 @@ function renderWpPrefs() {
   const tsel = $('#wpTmx');
   tsel.innerHTML = '';
   TMX_LABELS.forEach((t, i) => { const o = el('option', '', t); o.value = i; o.selected = i === +p.tmx; tsel.appendChild(o); });
+  const asel = $('#wpAf');
+  asel.innerHTML = '';
+  TMX_LABELS.forEach((t, i) => { const o = el('option', '', t); o.value = i; o.selected = i === +p.af; asel.appendChild(o); });
   $('#wpAdults').value = p.adults;
   $('#wpBabies').value = p.babies;
 }
@@ -2588,12 +2593,12 @@ function saveWpPrefs() {
   const p = {
     maxWeekday: +$('#wpMaxWeekday').value, maxWeekend: +$('#wpMaxWeekend').value, maxTmx: +$('#wpMaxTmx').value,
     adults: Math.max(1, +$('#wpAdults').value || 1), babies: Math.max(0, +$('#wpBabies').value || 0),
-    tmx: +$('#wpTmx').value || 0
+    tmx: +$('#wpTmx').value || 0, af: +$('#wpAf').value || 0
   };
   const old = wpPrefs();
   store.set('wp:prefs', p);
   // Si cambia el tiempo, se vuelve a proponer lo que queda de semana.
-  if (p.maxWeekday !== old.maxWeekday || p.maxWeekend !== old.maxWeekend || p.maxTmx !== +old.maxTmx || p.tmx !== +old.tmx) regenWeek();
+  if (p.maxWeekday !== old.maxWeekday || p.maxWeekend !== old.maxWeekend || p.maxTmx !== +old.maxTmx || p.tmx !== +old.tmx || p.af !== +old.af) regenWeek();
   else renderWeekPlan();
 }
 
@@ -2651,7 +2656,7 @@ async function shareShop() {
 // ── Recetas (ideas) ──
 
 function renderIdeas() {
-  const f = state.ideaFilter = state.ideaFilter || { time: 999, slot: '', prot: '', tmx: '' };
+  const f = state.ideaFilter = state.ideaFilter || { time: 999, slot: '', prot: '', tool: '' };
   const chipRow = (box, options, key) => {
     const b = $(box);
     b.innerHTML = '';
@@ -2660,9 +2665,9 @@ function renderIdeas() {
   chipRow('#ideaTime', [[999, 'Todas'], ...TIME_BUCKETS.slice(0, -1).map(b => [b.max, b.label])], 'time');
   chipRow('#ideaSlot', [['', 'Comida y cena'], ['COM', 'Comida'], ['CEN', 'Cena']], 'slot');
   chipRow('#ideaProt', [['', 'Todas'], ...MAIN_PROTEINS.map(g => [g, groupLabel(g)])], 'prot');
-  chipRow('#ideaTmx', [['', 'Con y sin Thermomix'], ['yes', 'Thermomix'], ['no', 'Sin Thermomix']], 'tmx');
+  chipRow('#ideaTmx', [['', 'Todas'], ['tmx', 'Thermomix'], ['af', 'Freidora de aire'], ['none', 'Sin aparato']], 'tool');
   const list = RECIPES.filter(r => r.time <= f.time && (!f.slot || r.slots.includes(f.slot)) && (!f.prot || r.groups.includes(f.prot))
-    && (!f.tmx || (f.tmx === 'yes') === !!r.tmx))
+    && (!f.tool || (f.tool === 'none' ? !r.tmx && !r.af : !!r[f.tool])))
     .sort((a, b) => a.time - b.time || a.name.localeCompare(b.name, 'es'));
   const box = $('#ideaList');
   box.innerHTML = '';
@@ -2692,10 +2697,15 @@ function openRecipe(id, ctx) {
   [timeBadge(r), r.level === 1 ? 'Fácil' : 'Media', ...PLAN_SLOTS.filter(s => r.slots.includes(s)).map(s => SLOT_NAME[s]), ...r.groups.filter(g => GROUP[g]).map(groupLabel)]
     .forEach(t => badges.appendChild(el('span', 'chip static', t)));
   if (r.tmx) badges.appendChild(el('span', 'chip static tmx', r.varoma ? 'Thermomix TM21 + Varoma' : 'Thermomix TM21'));
-  $('#rcTmx').hidden = !r.tmx;
+  if (r.af) badges.appendChild(el('span', 'chip static tmx', 'Freidora de aire'));
+  if (r.nutri && r.af) badges.appendChild(el('span', 'chip static', 'De tu nutricionista'));
+  const hg = recipeMercury(r);
+  if (hg) badges.appendChild(el('span', 'chip static hg ' + hg.key, `🐟 ${capFirst(hg.label)}`));
+  $('#rcTmx').hidden = !r.tmx && !r.af;
+  $('#rcTmxTitle').textContent = r.tmx ? 'Con tu Thermomix TM21' : 'En la freidora de aire';
   const tn = $('#rcTmxNotes');
   tn.innerHTML = '';
-  if (r.tmx) TMX_NOTES.forEach(t => tn.appendChild(el('li', '', t)));
+  (r.tmx ? TMX_NOTES : r.af ? AF_NOTES : []).forEach(t => tn.appendChild(el('li', '', t)));
   $('#rcTip').textContent = r.tip ? `💡 ${r.tip}` : '';
   $('#rcTip').hidden = !r.tip;
   $('#rcIngTitle').textContent = `Ingredientes (${factor.toLocaleString('es')} raciones)`;
@@ -2727,9 +2737,8 @@ function openRecipe(id, ctx) {
     const need = planNeeds(currentScheme())[ctx.d][ctx.slot];
     const alts = $('#rcAlts');
     alts.innerHTML = '';
-    const redUsed = plan.days.flatMap((x, dd) => PLAN_SLOTS.filter(sl => !(dd === ctx.d && sl === ctx.slot)).map(sl => x[sl]))
-      .filter(rid => RECIPE[rid] && RECIPE[rid].red).length;
-    candidatesFor(ctx.d, ctx.slot, need, prefs, used, null, redUsed).filter(x => x.id !== id).slice(0, 8).forEach(x => {
+    const caps = capCounts(plan.days.flatMap((x, dd) => PLAN_SLOTS.filter(sl => !(dd === ctx.d && sl === ctx.slot)).map(sl => x[sl])));
+    candidatesFor(ctx.d, ctx.slot, need, prefs, used, null, caps).filter(x => x.id !== id).slice(0, 8).forEach(x => {
       alts.appendChild(makeChip(`${x.name} · ${x.time}'`, {
         cls: 'combo', onClick: () => {
           plan.days[ctx.d][ctx.slot] = x.id;
@@ -2776,7 +2785,7 @@ function initWeekPlanner() {
   $('#wpRegen').addEventListener('click', regenWeek);
   $('#wpToShop').addEventListener('click', () => setEatTab('shop'));
   renderWpPrefs();
-  ['#wpMaxWeekday', '#wpMaxWeekend', '#wpTmx', '#wpMaxTmx', '#wpAdults', '#wpBabies'].forEach(id => $(id).addEventListener('change', saveWpPrefs));
+  ['#wpMaxWeekday', '#wpMaxWeekend', '#wpTmx', '#wpMaxTmx', '#wpAf', '#wpAdults', '#wpBabies'].forEach(id => $(id).addEventListener('change', saveWpPrefs));
   document.querySelectorAll('#shopSeg button').forEach(b => b.addEventListener('click', () => { state.shopFrom = b.dataset.from; renderShop(); }));
   $('#shopShare').addEventListener('click', shareShop);
   $('#shopReset').addEventListener('click', () => { store.set('wp:bought:' + state.wpStart, []); renderShop(); });

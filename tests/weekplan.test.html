@@ -118,5 +118,41 @@ const redCounts = ['a', 'b', 'c', 'd', 'e'].map(seed => generateWeek(meatScheme,
 eq('carne roja ≤ 1 por semana', redCounts.every(n => n <= 1), true);
 eq('recetas nuevas de microbiota', ['tempeh-brocoli-puerro', 'ens-patata-fria-salmon', 'tmx-crema-alcachofa-huevos'].every(id => RECIPE[id]), true);
 
+// ── Freidora de aire ──
+const afs = RECIPES.filter(r => r.af);
+eq('freidora: 16 recetas, 9 de la nutricionista', [afs.length, afs.filter(r => r.nutri).length], [16, 9]);
+eq('freidora: todas dicen temperatura', afs.every(r => r.steps.some(t => /\d+ ?°C/.test(t))), true);
+eq('freidora: hay comida y cena', ['COM', 'CEN'].every(s => afs.some(r => r.slots.includes(s))), true);
+eq('freidora: cenas con huevo o pescado y patata o pan', afs.filter(r => r.slots[0] === 'CEN').every(r => r.groups.some(g => ['HUEVO', 'PESCADO'].includes(g)) && r.ing.some(i => /patata|pan integral/i.test(i[0]))), true);
+const afPlan = generateWeek(scheme, { ...prefs, af: 2, maxWeekday: 40 }, 'af');
+const afN = afPlan.days.flatMap(x => PLAN_SLOTS.map(s => x[s])).filter(id => RECIPE[id] && RECIPE[id].af).length;
+const noAf = generateWeek(scheme, { ...prefs, af: 0, maxWeekday: 40 }, 'af').days.flatMap(x => PLAN_SLOTS.map(s => x[s])).filter(id => RECIPE[id] && RECIPE[id].af).length;
+eq('freidora «siempre» propone más freidora', afN > noAf, true);
+
+// ── Mercurio (pautas básicas) ──
+eq('mercurio de recetas', [(recipeMercury(RECIPE['af-salmon-papillote']) || {}).key || null, (recipeMercury(RECIPE['af-berenjepizza']) || {}).key, recipeMercury(RECIPE['af-pollo-boniato-brocoli'])], [null, 'high', null]);
+eq('mercurio: bacalao moderado', mercuryOf('Bacalao desalado').key, 'mod');
+const fishScheme = Array.from({ length: 7 }, () => ({ slots: { COM: { groups: [{ g: 'PESCADO' }], libre: false }, CEN: { groups: [{ g: 'PESCADO' }], libre: false } } }));
+const hgOk = ['a', 'b', 'c', 'd', 'e'].every(seed => {
+  const c = capCounts(generateWeek(fishScheme, { ...prefs, maxWeekday: 999 }, seed).days.flatMap(x => PLAN_SLOTS.map(s => x[s])));
+  return (c.hgHigh || 0) <= 1 && (c.hgMod || 0) <= 2;
+});
+eq('mercurio alto ≤ 1 y moderado ≤ 2 por semana', hgOk, true);
+
+// ── Pautas básicas ──
+const goodPautas = { DES: 'Yogur natural con avena y fresas', MM1: 'Manzana', COM: 'Lentejas con verduras y pan integral', MER: 'Queso fresco y plátano', CEN: 'Tortilla de calabacín con ensalada y patata' };
+eq('pautas: día que las cumple', pautasDay(goodPautas).ok, true);
+eq('pautas: con algo a evitar no vale', pautasDay({ ...goodPautas, MER: 'Bollería y coca cola' }).ok, false);
+eq('pautas: precocinados y salsas', pautasAvoid('Lasaña congelada con mayonesa'), ['salsas', 'precocinados']);
+eq('pautas: solo comida y cena no basta', pautasDay({ COM: 'Pasta', CEN: 'Pizza' }).ok, false);
+const sc0 = { rows: {}, day: { score: 0.5, level: 'bad' } };
+applyPautas(sc0, goodPautas);
+eq('pautas rescatan el día', [sc0.day.level, sc0.day.menuScore, !!sc0.day.pautas], ['good', 0.5, true]);
+const sc1 = { rows: {}, day: { score: 0.5, level: 'bad' } };
+applyPautas(sc1, { COM: 'Pasta' });
+eq('sin pautas el día se queda igual', sc1.day.level, 'bad');
+const pwk = pautasWeek([goodPautas, { COM: 'Garbanzos con espinacas', CEN: 'Merluza con patata' }]);
+eq('pautas de la semana', pwk.map(x => [x.g, x.n]), [['LEGUMBRE', 2], ['PESCADO', 1], ['HUEVO', 1], ['CARNE', 0]]);
+
 document.getElementById('out').textContent = results.join('\n');
 </script>

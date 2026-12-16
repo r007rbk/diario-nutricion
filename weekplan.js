@@ -10,8 +10,8 @@ const MAIN_PROTEINS = ['PESCADO', 'LEGUMBRE', 'CARNE', 'HUEVO'];
 // Sin esquema (o si no pide proteína): comidas rotando legumbre, pescado y carne; cenas, pescado y huevo.
 const DEFAULT_LUNCH = ['LEGUMBRE', 'PESCADO', 'CARNE', 'LEGUMBRE', 'PESCADO', 'CARNE', 'LEGUMBRE'];
 const DEFAULT_DINNER = ['PESCADO', 'HUEVO', 'PESCADO', 'HUEVO', 'PESCADO', 'HUEVO', 'PESCADO'];
-// tmx: 0 no usar la Thermomix, 1 a veces, 2 siempre que se pueda.
-const WP_DEFAULT_PREFS = { adults: 2, babies: 1, maxWeekday: 20, maxWeekend: 60, maxTmx: 60, tmx: 0 };
+// tmx / af: 0 no usar la Thermomix / la freidora de aire, 1 a veces, 2 siempre que se pueda.
+const WP_DEFAULT_PREFS = { adults: 2, babies: 1, maxWeekday: 20, maxWeekend: 60, maxTmx: 60, tmx: 0, af: 0 };
 const TMX_BONUS = [0, 1.2, 4];
 
 /** Generador pseudoaleatorio con semilla (misma semilla = misma semana). */
@@ -80,16 +80,38 @@ const maxTimeFor = (d, prefs, r) => {
  * used: Set de ids ya usados esa semana (se penalizan para no repetir).
  */
 // Microbiota: carne roja como mucho una vez por semana.
-const RED_MAX_WEEK = 1;
+// Mercurio (pautas básicas): alto como mucho 1 vez por semana (3 al mes), moderado 2.
+const WEEK_CAPS = [
+  { key: 'red', max: 1, test: r => !!r.red },
+  { key: 'hgHigh', max: 1, test: r => (recipeMercury(r) || {}).key === 'high' },
+  { key: 'hgMod', max: 2, test: r => (recipeMercury(r) || {}).key === 'mod' }
+];
+const _hgCache = {};
+/** Mercurio de una receta según sus ingredientes (pescado), o null. */
+function recipeMercury(r) {
+  if (!(r.id in _hgCache)) {
+    const fish = r.ing.filter(i => i[3] === 'pesc' || /lata|desalado/.test(normText(i[0]))).map(i => i[0]).join(', ');
+    _hgCache[r.id] = fish ? mercuryOf(fish) : null;
+  }
+  return _hgCache[r.id];
+}
+/** Cuántas recetas de cada límite hay en una lista de ids. */
+function capCounts(ids) {
+  const c = {};
+  ids.forEach(id => { const r = RECIPE[id]; if (r) WEEK_CAPS.forEach(k => { if (k.test(r)) c[k.key] = (c[k.key] || 0) + 1; }); });
+  return c;
+}
 
-function candidatesFor(d, slot, need, prefs, used, rand, redUsed = 0) {
+function candidatesFor(d, slot, need, prefs, used, rand, caps = {}) {
   const tmxBonus = TMX_BONUS[+(prefs && prefs.tmx) || 0] || 0;
+  const afBonus = TMX_BONUS[+(prefs && prefs.af) || 0] || 0;
   const score = r => {
     let s = need.others.filter(g => r.groups.includes(g)).length;
     if (r.time <= maxTimeFor(d, prefs, r)) s += 10;   // el tiempo manda sobre las preferencias (Thermomix…)
     if (slot === 'CEN' && r.nutri) s += 0.6;
     if (r.tmx) s += tmxBonus;
-    if (r.red && redUsed >= RED_MAX_WEEK) s -= 20;
+    if (r.af) s += afBonus;
+    WEEK_CAPS.forEach(k => { if (k.test(r) && (caps[k.key] || 0) >= k.max) s -= 20; });
     // Una proteína de más (huevo en la comida del día que la cena ya es de huevo…) descuadra el esquema.
     if (need.prot.length) s -= 0.8 * recipeProteins(r).filter(g => !need.prot.includes(g)).length;
     if (used && used.has(r.id)) s -= 5;
@@ -109,17 +131,17 @@ function generateWeek(scheme, prefs, seed, keep) {
   const needs = planNeeds(scheme);
   const rand = seededRandom(seed);
   const used = new Set();
-  let redUsed = 0;
+  const chosen = [];
   const days = [];
   for (let d = 0; d < 7; d++) {
     const kept = keep && keep[d];
     const day = {};
     for (const slot of PLAN_SLOTS) {
       const id = kept && kept[slot] && RECIPE[kept[slot]] ? kept[slot]
-        : (candidatesFor(d, slot, needs[d][slot], prefs, used, rand, redUsed)[0] || {}).id;
+        : (candidatesFor(d, slot, needs[d][slot], prefs, used, rand, capCounts(chosen))[0] || {}).id;
       day[slot] = id;
       used.add(id);
-      if (RECIPE[id] && RECIPE[id].red) redUsed++;
+      chosen.push(id);
     }
     days.push(day);
   }
