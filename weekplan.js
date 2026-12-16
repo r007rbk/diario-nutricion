@@ -79,13 +79,17 @@ const maxTimeFor = (d, prefs, r) => {
  * Recetas que encajan en un día y franja, de mejor a peor.
  * used: Set de ids ya usados esa semana (se penalizan para no repetir).
  */
-function candidatesFor(d, slot, need, prefs, used, rand) {
+// Microbiota: carne roja como mucho una vez por semana.
+const RED_MAX_WEEK = 1;
+
+function candidatesFor(d, slot, need, prefs, used, rand, redUsed = 0) {
   const tmxBonus = TMX_BONUS[+(prefs && prefs.tmx) || 0] || 0;
   const score = r => {
     let s = need.others.filter(g => r.groups.includes(g)).length;
     if (r.time <= maxTimeFor(d, prefs, r)) s += 10;   // el tiempo manda sobre las preferencias (Thermomix…)
     if (slot === 'CEN' && r.nutri) s += 0.6;
     if (r.tmx) s += tmxBonus;
+    if (r.red && redUsed >= RED_MAX_WEEK) s -= 20;
     // Una proteína de más (huevo en la comida del día que la cena ya es de huevo…) descuadra el esquema.
     if (need.prot.length) s -= 0.8 * recipeProteins(r).filter(g => !need.prot.includes(g)).length;
     if (used && used.has(r.id)) s -= 5;
@@ -105,15 +109,17 @@ function generateWeek(scheme, prefs, seed, keep) {
   const needs = planNeeds(scheme);
   const rand = seededRandom(seed);
   const used = new Set();
+  let redUsed = 0;
   const days = [];
   for (let d = 0; d < 7; d++) {
     const kept = keep && keep[d];
     const day = {};
     for (const slot of PLAN_SLOTS) {
       const id = kept && kept[slot] && RECIPE[kept[slot]] ? kept[slot]
-        : (candidatesFor(d, slot, needs[d][slot], prefs, used, rand)[0] || {}).id;
+        : (candidatesFor(d, slot, needs[d][slot], prefs, used, rand, redUsed)[0] || {}).id;
       day[slot] = id;
       used.add(id);
+      if (RECIPE[id] && RECIPE[id].red) redUsed++;
     }
     days.push(day);
   }
@@ -141,6 +147,7 @@ function formatQty(q, unit) {
   if (unit === 'ud') return `${q}`;
   if (unit === 'bolsa') return `${q} ${q === 1 ? 'bolsa' : 'bolsas'}`;
   if (unit === 'rama') return `${q} ${q === 1 ? 'rama' : 'ramas'}`;
+  if (unit === 'manojo') return `${q} ${q === 1 ? 'manojo' : 'manojos'}`;
   return `${q} ${unit}`;
 }
 
@@ -160,7 +167,7 @@ function scaledIngredients(r, factor) {
       return { name, qty, unit, sec, text: formatQty(qty, unit) };
     }
     const qty = Math.max(0.25, Math.round(q * factor * 4) / 4);
-    const word = unit === 'ud' ? '' : ` ${unit === 'bolsa' ? (qty > 1 ? 'bolsas' : 'bolsa') : unit === 'rama' ? (qty > 1 ? 'ramas' : 'rama') : unit}`;
+    const word = unit === 'ud' ? '' : ` ${unit === 'bolsa' ? (qty > 1 ? 'bolsas' : 'bolsa') : unit === 'rama' ? (qty > 1 ? 'ramas' : 'rama') : unit === 'manojo' ? (qty > 1 ? 'manojos' : 'manojo') : unit}`;
     return { name, qty, unit, sec, text: fracText(qty) + word };
   });
 }

@@ -10,6 +10,7 @@
  *   groups: grupos del menú ideal que cubre (los de plan.js)
  *   ing: [nombre, cantidad por ración de adulto, unidad, sección]  (cantidad 0 = al gusto)
  *   steps: pasos · baby: cómo adaptarla para el bebé · tip: opcional
+ *   red: lleva carne roja (microbiota: como mucho una vez por semana) · micro: consejo de microbiota propio
  * En la cena, como pide la nutricionista: huevo o pescado y, de hidrato, patata, boniato o pan integral.
  */
 
@@ -397,7 +398,7 @@ const RECIPES = [
     baby: 'Trucha sin espinas (las tiene finas: revísala bien).'
   },
   {
-    id: 'magro-ajillo', name: 'Magro de cerdo al ajillo con brócoli y arroz integral', slots: ['COM'], time: 25, level: 1,
+    id: 'magro-ajillo', name: 'Magro de cerdo al ajillo con brócoli y arroz integral', slots: ['COM'], time: 25, level: 1, red: true,
     groups: ['CARNE', 'VERDURA', 'CHO'],
     ing: [['Magro o lomo de cerdo en dados', 130, 'g', 'carn'], ['Brócoli', 150, 'g', 'fruta'], ['Vasito de arroz integral', 1, 'ud', 'pan'],
       ['Ajo', 0, '', 'desp'], ['Perejil', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
@@ -406,7 +407,7 @@ const RECIPES = [
     baby: 'Carne en trocitos muy pequeños o picada; brócoli tierno.'
   },
   {
-    id: 'hamburguesa-ternera', name: 'Hamburguesa casera de ternera con ensalada y patata asada', slots: ['COM'], time: 25, level: 1,
+    id: 'hamburguesa-ternera', name: 'Hamburguesa casera de ternera con ensalada y patata asada', slots: ['COM'], time: 25, level: 1, red: true,
     groups: ['CARNE', 'VERDURA', 'CHO'],
     ing: [['Carne picada de ternera', 120, 'g', 'carn'], ['Patata', 150, 'g', 'fruta'], ['Ensalada verde (bolsa)', 0.5, 'bolsa', 'fruta'],
       ['Tomate', 1, 'ud', 'fruta'], ['Cebolla', 0.25, 'ud', 'fruta'], ['Ajo', 0, '', 'desp'], ['Perejil', 0, '', 'desp'],
@@ -470,7 +471,7 @@ const RECIPES = [
     baby: 'Ración pequeña de bacalao (sal) o sin él; garbanzos chafados con su caldo.'
   },
   {
-    id: 'estofado-ternera', name: 'Estofado de ternera con verduras y patata', slots: ['COM'], time: 75, level: 2,
+    id: 'estofado-ternera', name: 'Estofado de ternera con verduras y patata', slots: ['COM'], time: 75, level: 2, red: true,
     groups: ['CARNE', 'VERDURA', 'CHO'],
     ing: [['Ternera para guisar', 120, 'g', 'carn'], ['Patata', 120, 'g', 'fruta'], ['Zanahoria', 1, 'ud', 'fruta'],
       ['Cebolla', 0.5, 'ud', 'fruta'], ['Guisantes', 40, 'g', 'cong'], ['Tomate triturado', 60, 'g', 'cons'], ['Laurel', 0, '', 'desp'],
@@ -513,6 +514,94 @@ const RECIPES = [
 ];
 
 const RECIPE = Object.fromEntries(RECIPES.map(r => [r.id, r]));
+
+// ───────────── Microbiota: prebióticos y fermentados ─────────────
+RECIPES.push(
+  {
+    id: 'tempeh-brocoli-puerro', name: 'Tempeh salteado con brócoli, puerro y arroz integral', slots: ['COM'], time: 15, level: 1,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO'],
+    ing: [['Tempeh', 100, 'g', 'lact'], ['Brócoli', 150, 'g', 'fruta'], ['Puerro', 0.5, 'ud', 'fruta'], ['Vasito de arroz integral', 1, 'ud', 'pan'],
+      ['Ajo', 0, '', 'desp'], ['Sésamo', 0, '', 'desp'], ['Salsa de soja baja en sal', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Corta el tempeh en tiras finas y dóralo 3 min por lado.', 'Brócoli en ramilletes al microondas 4 min con un poco de agua.',
+      'Saltea el puerro en rodajas y el ajo 4 min; añade brócoli y tempeh.', 'Un chorrito de soja, sésamo por encima y el arroz.'],
+    baby: 'Tempeh desmenuzado y brócoli tierno, sin soja. El sésamo, solo molido.',
+    micro: 'El tempeh es soja fermentada: legumbre y probiótico a la vez.'
+  },
+  {
+    id: 'lentejas-arroz-frio-encurtidos', name: 'Ensalada fría de lentejas y arroz integral con encurtidos', slots: ['COM'], time: 10, level: 1,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO'],
+    ing: [['Lentejas cocidas (bote)', 100, 'g', 'cons'], ['Vasito de arroz integral', 1, 'ud', 'pan'], ['Pepinillos en vinagre', 30, 'g', 'cons'],
+      ['Aceitunas', 20, 'g', 'cons'], ['Pimiento rojo', 0.25, 'ud', 'fruta'], ['Cebolleta', 0.25, 'ud', 'fruta'], ['Tomate', 1, 'ud', 'fruta'],
+      ['Aceite de oliva virgen extra', 0, '', 'desp'], ['Vinagre', 0, '', 'desp']],
+    steps: ['Calienta el arroz 1 min para soltarlo y déjalo enfriar (mejor si lo haces la noche antes y lo guardas en la nevera).',
+      'Lava las lentejas.', 'Pica pimiento, cebolleta, tomate, pepinillos y aceitunas.', 'Mezcla todo frío y aliña.'],
+    baby: 'Lentejas y arroz chafados con tomate pelado; sin encurtidos ni aceitunas (sal).',
+    micro: 'Arroz y legumbre fríos dan almidón resistente; los encurtidos ponen el fermentado.'
+  },
+  {
+    id: 'garbanzos-alcachofas-setas', name: 'Garbanzos con alcachofas y setas', slots: ['COM'], time: 20, level: 1,
+    groups: ['LEGUMBRE', 'VERDURA', 'CHO'],
+    ing: [['Garbanzos cocidos (bote)', 120, 'g', 'cons'], ['Corazones de alcachofa (bote o congelados)', 100, 'g', 'cons'],
+      ['Setas variadas', 100, 'g', 'fruta'], ['Cebolla', 0.25, 'ud', 'fruta'], ['Ajo', 0, '', 'desp'], ['Pimentón dulce', 0, '', 'desp'],
+      ['Pan integral', 30, 'g', 'pan'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Pocha cebolla y ajo 5 min.', 'Añade las setas troceadas a fuego fuerte 5 min.',
+      'Añade alcachofas en cuartos y pimentón, 3 min, y un vaso pequeño de agua.', 'Añade los garbanzos lavados y deja 5 min.'],
+    baby: 'Garbanzos chafados con la salsa; alcachofa y setas muy picadas.',
+    micro: 'Legumbre, alcachofa, cebolla, ajo y setas: casi todos los tipos de prebiótico en un plato.'
+  },
+  {
+    id: 'pollo-kefir-cebada', name: 'Pollo marinado en kéfir con cebada y verduras', slots: ['COM'], time: 45, level: 2,
+    groups: ['CARNE', 'VERDURA', 'CHO', 'LACTEO'],
+    ing: [['Contramuslos de pollo sin piel', 2, 'ud', 'carn'], ['Kéfir natural', 60, 'ml', 'lact'], ['Cebada perlada', 60, 'g', 'pan'],
+      ['Puerro', 0.5, 'ud', 'fruta'], ['Zanahoria', 1, 'ud', 'fruta'], ['Calabacín', 0.5, 'ud', 'fruta'], ['Limón', 0.25, 'ud', 'fruta'],
+      ['Ajo', 0, '', 'desp'], ['Comino', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Marina el pollo en kéfir con ajo, comino y limón (desde la noche antes o 30 min).',
+      'Cuece la cebada en agua 35 min y escúrrela.', 'Horno o sartén: el pollo escurrido 20–25 min hasta que esté dorado.',
+      'Saltea puerro, zanahoria y calabacín 8 min y mézclalos con la cebada.'],
+    baby: 'Pollo en hebras con cebada blandita y verduras chafadas.',
+    micro: 'El kéfir de la marinada se cocina (pierde las bacterias vivas): toma otro poco crudo de postre. La cebada da betaglucanos y fructanos.'
+  },
+  {
+    id: 'ens-patata-fria-salmon', name: 'Ensalada de patata fría con salmón y pepinillos', slots: ['CEN'], time: 15, level: 1,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Patata', 150, 'g', 'fruta'], ['Salmón (lomo)', 120, 'g', 'pesc'], ['Pepinillos en vinagre', 30, 'g', 'cons'],
+      ['Cebolleta', 0.25, 'ud', 'fruta'], ['Canónigos o rúcula', 0.5, 'bolsa', 'fruta'], ['Yogur natural', 0.5, 'ud', 'lact'],
+      ['Eneldo o perejil', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Cuece la patata el día antes (o al microondas 7 min) y déjala enfriar en la nevera.',
+      'Salmón a la plancha 4 min por la piel y 1–2 por el otro lado; desmígalo.',
+      'Salsa: yogur natural, eneldo, un poco de aceite y pepinillo picado.', 'Mezcla patata en dados, cebolleta, hojas y salmón con la salsa.'],
+    baby: 'Patata y salmón chafados con un poco de yogur natural; sin pepinillo.',
+    micro: 'Patata enfriada (almidón resistente) + yogur crudo y pepinillos (fermentados).'
+  },
+  {
+    id: 'alcachofas-patata-huevo', name: 'Alcachofas salteadas con patata y huevo', slots: ['CEN'], time: 20, level: 1,
+    groups: ['HUEVO', 'VERDURA', 'CHO'],
+    ing: [['Corazones de alcachofa (bote o congelados)', 120, 'g', 'cons'], ['Patata', 130, 'g', 'fruta'], ['Huevos', 2, 'ud', 'lact'],
+      ['Cebolla', 0.25, 'ud', 'fruta'], ['Ajo', 0, '', 'desp'], ['Perejil', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Patata en dados al microondas, tapada, 6 min.', 'Saltea cebolla y ajo 3 min, añade alcachofas en cuartos y la patata; 6 min.',
+      'Casca los huevos encima, tapa y cuaja 4–5 min (o revuélvelos).', 'Perejil al servir.'],
+    baby: 'Huevo bien cuajado; alcachofa muy tierna y picada, patata chafada.'
+  },
+  {
+    id: 'revuelto-setas-trigueros', name: 'Revuelto de setas y espárragos trigueros con pan integral', slots: ['CEN'], time: 12, level: 1,
+    groups: ['HUEVO', 'VERDURA', 'CHO'],
+    ing: [['Huevos', 2, 'ud', 'lact'], ['Setas variadas', 100, 'g', 'fruta'], ['Espárragos trigueros', 0.5, 'manojo', 'fruta'],
+      ['Ajo', 0, '', 'desp'], ['Pan integral', 40, 'g', 'pan'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Trocea los trigueros (quita la parte dura) y saltéalos 4 min con el ajo.', 'Añade las setas a fuego fuerte 4 min.',
+      'Echa los huevos batidos y remueve a fuego suave hasta que cuajen.', 'Con pan integral.'],
+    baby: 'Revuelto bien hecho; setas y espárragos picados muy finos.'
+  },
+  {
+    id: 'merluza-puerros-yogur', name: 'Merluza con puerros y patata, salsa de yogur', slots: ['CEN', 'COM'], time: 20, level: 1,
+    groups: ['PESCADO', 'VERDURA', 'CHO'],
+    ing: [['Merluza (lomos)', 150, 'g', 'pesc'], ['Puerro', 1, 'ud', 'fruta'], ['Patata', 150, 'g', 'fruta'], ['Yogur natural', 0.5, 'ud', 'lact'],
+      ['Limón', 0.25, 'ud', 'fruta'], ['Eneldo o perejil', 0, '', 'desp'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+    steps: ['Patata en rodajas al microondas, tapada, 7 min.', 'Pocha el puerro en rodajas finas 8 min a fuego suave.',
+      'Merluza a la plancha 3 min por lado y ponla sobre el puerro y la patata.', 'Salsa en crudo: yogur, limón y eneldo.'],
+    baby: 'Merluza desmigada con puerro y patata chafados; un poco de yogur natural.',
+    micro: 'Puerro (fructanos) y yogur sin cocinar (probiótico).'
+  }
+);
 
 // ───────────── Thermomix TM21 ─────────────
 // Mandos de la TM21: temperatura 40°–100° y Varoma, velocidades 1–9 y Turbo, sin giro a la izquierda.
@@ -711,5 +800,18 @@ RECIPES.push(
     tip: 'Necesita el recipiente Varoma.'
   }
 );
+
+RECIPES.push({
+  id: 'tmx-crema-alcachofa-huevos', name: 'Crema de alcachofa y puerro con huevos duros al Varoma', slots: ['CEN'], time: 30, active: 7, level: 1, tmx: true, varoma: true,
+  groups: ['VERDURA', 'HUEVO', 'CHO'],
+  ing: [['Corazones de alcachofa (bote o congelados)', 150, 'g', 'cons'], ['Puerro', 0.5, 'ud', 'fruta'], ['Patata', 80, 'g', 'fruta'],
+    ['Huevos', 2, 'ud', 'lact'], ['Pan integral', 30, 'g', 'pan'], ['Aceite de oliva virgen extra', 0, '', 'desp']],
+  steps: ['Puerro troceado: 4 s / vel 5. Aceite: 5 min / Varoma / vel 1.',
+    'Añade alcachofas y patata troceadas y agua hasta casi cubrir. Huevos en el recipiente del Varoma: 20 min / Varoma / vel 1.',
+    'Enfría los huevos en agua fría. Tritura la crema: 1 min subiendo de vel 5 a vel 9.', 'Sirve con los huevos picados y el pan integral.'],
+  baby: 'Crema sin sal con el huevo bien cocido chafado dentro.',
+  tip: 'Necesita el recipiente Varoma.',
+  micro: 'Alcachofa y puerro: fructanos, de los prebióticos que pide el documento.'
+});
 
 RECIPES.forEach(r => { RECIPE[r.id] = r; });

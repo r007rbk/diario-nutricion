@@ -476,3 +476,14 @@ details.shop-sec summary { cursor: pointer; }
 .rc-baby summary { font-size: 13px; color: var(--muted); }
 .rc-baby ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
 .chip.tmx { border-color: var(--accent); }
+
+/* ── Microbiota ── */
+.micro-card summary { font-weight: 600; font-size: 15px; cursor: pointer; }
+.micro-card.good { border-color: var(--accent); }
+.micro-card.todo, .micro-card.mid { border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); }
+.micro-lines { list-style: none; margin: 8px 0; padding: 0; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.micro-card .hint { margin-top: 4px; }
+.rc-micro { background: color-mix(in srgb, var(--accent-soft) 50%, var(--bg)); border-radius: 10px; padding: 8px 12px; }
+.rc-micro p { margin: 0 0 6px; font-size: 14px; }
+.rc-micro ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.plabel.pmicro { font-size: 12px; }

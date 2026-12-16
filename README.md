@@ -19,6 +19,7 @@ Móvil (app web instalada)  ──►  Google Apps Script  ──►  celda del 
 - **Recetas:** ideas de plato Harvard filtradas por tiempo (≤5', ≤10', ≤20', ≤30'), comida o cena, proteína y Thermomix (recetas escritas para los mandos de la TM21, con Varoma).
 - **Revisar un producto:** lee el código de barras (o los ingredientes) y avisa si lleva ingredientes a evitar o limitar, con datos de Open Food Facts.
 - **Progreso:** líneas de color por comida y día (bien, regular, mal) por semana, mes o año.
+- **Microbiota:** indicador aparte por día (probiótico y prebióticos en comida y cena), ideas en ¿Qué como? y consejos en cada receta.
 - **Ajustes:** botones de comida y bebida, y diccionario de alimentos editables.
 - **Sin conexión:** los registros esperan en el móvil y se envían al recuperar la red.
 

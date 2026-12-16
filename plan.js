@@ -49,7 +49,7 @@ const DICTIONARY = {
   HUEVO: ['huevo', 'tortilla', 'revuelto', 'francesa', 'clara ', 'claras ', 'yema'],
   LEGUMBRE: ['lenteja', 'garbanzo', 'alubia', 'judia blanca', 'judias blancas', 'judia pinta', 'judias pintas',
     'judia roja', 'judias rojas', 'judion', 'hummus', 'humus', 'soja', 'edamame', 'frijol', 'potaje', 'fabada',
-    'cocido', 'falafel', 'tofu', 'azuki', 'guisante', 'habas', 'legumbre'],
+    'cocido', 'falafel', 'tofu', 'tempeh', 'azuki', 'guisante', 'habas', 'legumbre'],
   VERDURA: ['verdura', 'ensalada', 'lechuga', 'tomate', 'tomatito', 'tomates cherry', 'pimiento', 'cebolla', 'calabacin', 'berenjena', 'brocoli',
     'coliflor', 'espinaca', 'acelga', 'judias verdes', 'judia verde', 'zanahoria', 'pepino', 'rucula', 'champinon',
     'seta', 'esparrago', 'alcachofa', 'puerro', 'vichyssoise', 'menestra', 'jardinera', 'paisana', 'juliana', 'calabaza', 'pisto', 'gazpacho', 'salmorejo', 'crema de', 'pure de',
@@ -551,7 +551,8 @@ const productsFor = slot => NUTRI.products.filter(([, slots]) => slots.split(' '
 
 /**
  * Ajusta los candidatos de una comida a las indicaciones de la nutricionista.
- * ctx: { slot, trainingDay, fishNote ('azul'|'blanco'|''), dinnerPrefer ('HUEVO'|'PESCADO'|null), needed: Set de grupos }
+ * ctx: { slot, trainingDay, fishNote ('azul'|'blanco'|''), dinnerPrefer ('HUEVO'|'PESCADO'|null), needed: Set de grupos,
+ *        micro: {pre, pro} lo que falta de microbiota }
  * Devuelve los candidatos sin los que no tocan y con `bonus` para los preferidos.
  */
 function applyNutriPrefs(cands, ctx) {
@@ -581,6 +582,7 @@ function applyNutriPrefs(cands, ctx) {
       if (idea) bonus += 1.5;
       else if (c.groups.includes('CHO')) { if (!NUTRI.tubers.test(t)) return null; bonus += 0.5; }
     }
+    if (ctx.micro) bonus += microBonus(c.text, ctx.micro);
     return { ...c, bonus };
   }).filter(Boolean);
 }
@@ -640,6 +642,89 @@ function proposeMeals(needs, candidates, count = 5, maxParts = 4) {
     });
   }
   return proposals;
+}
+
+// ───────────── Microbiota (documento de la nutricionista, diciembre 2026) ─────────────
+// Prebióticos: fibra que fermentan las bacterias buenas. Probióticos: fermentados con bacterias vivas.
+// Perjudican: ultraprocesados, edulcorantes, azúcares simples, frituras, carne roja y embutidos.
+// Regex sobre texto sin acentos y en minúsculas.
+const MICRO_PREBIOTICS = [
+  { key: 'almidon', label: 'almidón resistente',
+    re: /\b(ensalada (fria )?de (patata|arroz|lentejas?|garbanzos?|alubias?|pasta|quinoa)|ensaladilla|(patatas?|arroz|pasta|lentejas?|garbanzos?|alubias?) (cocid[oa]s? y )?(fri[oa]s?|enfriad[oa]s?)|del dia anterior|recalentad[oa]s?)\b/ },
+  { key: 'fructanos', label: 'fructanos', re: /\b(ajos?|ajetes?|puerros?|esparragos?|trigueros?|cebollas?|cebolletas?|chalotas?|alcachofas?|guisantes?|cebada|trigo)\b/ },
+  { key: 'gos', label: 'galactooligosacáridos (legumbre)', group: 'LEGUMBRE' },
+  { key: 'betaglucanos', label: 'betaglucanos', re: /\b(arroz|paella|risotto|cebada|setas?|champinon\w*|shiitake|boletus|niscalos?|portobello)\b/ },
+  { key: 'mucilagos', label: 'mucílagos', re: /\b(algas?|nori|wakame|kombu|lino|chia|sesamo|tahini|tahin)\b/ },
+  { key: 'pectinas', label: 'pectinas', re: /\b(platanos?|melocoton\w*|kiwis?|naranjas?|peras?|zanahorias?|manzanas?|cerezas?)\b/ }
+];
+const MICRO_PROBIOTICS = [
+  ['yogur', /\b(yogur\w*|yogurt\w*|skyr)\b/], ['kéfir', /\bkefir\b/],
+  ['queso curado', /\b(queso (curado|viejo|anejo|semicurado)|parmesano|manchego)\b/], ['kombucha', /\bkombucha\b/],
+  ['chucrut', /\b(chucrut|sauerkraut)\b/], ['kimchi', /\bkimchi\b/], ['tempeh', /\btempeh\b/],
+  ['encurtidos', /\b(pepinillos?|encurtid\w*|aceitunas?|banderillas?|piparras?|cebollitas? en vinagre)\b/]
+];
+const MICRO_HARM = [
+  ['carne roja', /\b(ternera|buey|vaca|vacuno|cerdo|cordero|entrecot|chuleton|chuletas?|carrillera|rabo de toro|secreto|presa iberica|magro|costillas?|lomo de cerdo|cochinillo)\b/],
+  ['edulcorantes', /\b(sacarina|aspartamo|sucralosa|acesulfamo|edulcorante\w*|(coca ?cola|pepsi|fanta|sprite|refresco\w*|tonica|nestea|aquarius) (zero|light|sin azucar))\b/]
+];
+const MICRO_HARM_FROM_UNHEALTHY = ['patatas de bolsa', 'bollería', 'refresco', 'fritos', 'comida rápida', 'embutido', 'azúcar', 'helado', 'zumo'];
+const MICRO_MAIN = ['COM', 'CEN'];
+
+/** Prebióticos de un texto: [{key, label, words}] */
+function microPrebiotics(text, overrides) {
+  const t = ' ' + normText(text) + ' ';
+  const out = [];
+  for (const p of MICRO_PREBIOTICS) {
+    if (p.group) {
+      const pieces = classifyMeal(text, overrides).pieces.filter(x => x.groups.includes(p.group));
+      if (pieces.length) out.push({ key: p.key, label: p.label, words: pieces.map(x => x.text.toLowerCase()) });
+      continue;
+    }
+    const m = t.match(new RegExp(p.re.source, 'g'));
+    if (m) out.push({ key: p.key, label: p.label, words: [...new Set(m.map(x => x.trim()))] });
+  }
+  return out;
+}
+
+const microProbiotics = text => MICRO_PROBIOTICS.filter(([, re]) => re.test(normText(text))).map(([l]) => l);
+
+/** Lo que perjudica a la microbiota en un texto (sin duplicar). */
+function microHarm(text) {
+  const t = normText(text);
+  const out = MICRO_HARM.filter(([, re]) => re.test(t)).map(([l]) => l);
+  unhealthyItems(text).filter(x => MICRO_HARM_FROM_UNHEALTHY.includes(x)).forEach(x => { if (!out.includes(x)) out.push(x); });
+  return out;
+}
+
+/**
+ * Microbiota de un día. Objetivo: un probiótico en el día y algún prebiótico en comida y cena.
+ * Devuelve { pro: [...], pre: {COM: [...], CEN: [...]}, harm: [...], missing: [...], level, score }
+ */
+function microbiotaDay(slots, status, overrides) {
+  const food = FOOD_SLOT_KEYS.map(k => slots[k] || '').filter(x => x.trim());
+  const pro = [...new Set(food.flatMap(microProbiotics))];
+  const pre = {};
+  MICRO_MAIN.forEach(k => { pre[k] = microPrebiotics(slots[k] || '', overrides); });
+  const harm = [...new Set(food.flatMap(microHarm))];
+  const missing = [];
+  if (!pro.length) missing.push('probiótico');
+  MICRO_MAIN.forEach(k => { if (!pre[k].length) missing.push(`prebiótico en la ${k === 'COM' ? 'comida' : 'cena'}`); });
+  let level;
+  if (!food.length) level = status === 'past' ? 'bad' : 'none';
+  else if (!missing.length) level = harm.length ? 'mid' : 'good';
+  else if (status === 'today') level = 'todo';
+  else level = missing.length < 3 ? 'mid' : 'bad';
+  const score = { good: 1, mid: 0.7, bad: 0.2 }[level];
+  return { pro, pre, harm, missing, level, score: score == null ? null : score };
+}
+
+/** Bonus de microbiota para una propuesta: prebiótico o probiótico si faltan; carne roja, menos. */
+function microBonus(text, want) {
+  let b = 0;
+  if (want.pre && microPrebiotics(text).length) b += 0.35;
+  if (want.pro && microProbiotics(text).length) b += 0.45;
+  if (MICRO_HARM[0][1].test(normText(text))) b -= 0.5;
+  return b;
 }
 
 // ───────────── Ingredientes a evitar o limitar (lista de la nutricionista) ─────────────

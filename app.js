@@ -1,7 +1,7 @@
 'use strict';
 
 // Cambia junto con ?v= en index.html y VERSION en sw.js.
-const APP_VERSION = 23;
+const APP_VERSION = 24;
 // Versión del script de Google que necesita esta app (solo cambia cuando cambia Code.gs).
 const SCRIPT_REQUIRED = 10;
 
@@ -1275,7 +1275,8 @@ function progressDays(from, to) {
     const sc = scoreDay(ev, view.slots, d === today ? 'today' : 'past', harvardScore);
     const cfg = state.config || {};
     applyLevelOverrides(sc, view.slots, d, cfg.LEVEL_DAYS, cfg.LEVEL_DISHES);
-    out.push({ date: d, known: view.known, slots: view.slots, ...sc });
+    const micro = microbiotaDay(view.slots, d === today ? 'today' : 'past', state.overrides);
+    out.push({ date: d, known: view.known, slots: view.slots, ...sc, micro });
   }
   return out;
 }
@@ -1469,6 +1470,12 @@ function renderProgress() {
       ? null
       : avg(days.filter(d => d.rows && d.rows[row.key].score != null).map(d => d.rows[row.key].score)));
   });
+  // Microbiota: indicador aparte, no cuenta en la nota del día.
+  addRow('🦠 Microbiota', d => {
+    if (!d.micro) return pcell(levelOfDay(d), dayTitle(d));
+    const lvl = !d.known && d.micro.level === 'none' ? 'loading' : d.micro.level;
+    return pcell(lvl, `${dayTitle(d).split(':')[0]} · Microbiota: ${LEVEL_TEXT[d.micro.level]}`, () => openMicroSheet(d));
+  }, () => avg(days.filter(d => d.micro && d.micro.score != null).map(d => d.micro.score)), 'pmicro');
   addRow('Día', d => pcell(levelOfDay(d), dayTitle(d), d.off || d.future ? null : () => openDayInPlan(d.date)), () => total, 'pday');
   card.appendChild(grid);
 
@@ -1907,6 +1914,8 @@ function renderEat() {
   const lastDinner = withDerived(classifyMeal(viewDay(addDays(state.date, -1)).slots.CEN || '', state.overrides).groups, '');
   const dinnerPrefer = lastDinner.includes('HUEVO') && !lastDinner.includes('PESCADO') ? 'PESCADO'
     : lastDinner.includes('PESCADO') && !lastDinner.includes('HUEVO') ? 'HUEVO' : null;
+  const microToday = microbiotaDay(view.slots, 'today', state.overrides);
+  renderMicroCard(microToday);
   let first = true;
   // Lo que ya cubren las propuestas anteriores del día (para no repetir plato ni lo pendiente).
   const plannedPending = new Set();
@@ -1935,7 +1944,8 @@ function renderEat() {
     }
     const needs = wanted.map(w => ({ g: w.g, weight: (w.reason === 'pending' ? 3 : 1) + (slot === 'CEN' && w.g === dinnerPrefer ? 1 : 0) }));
     const fishNote = ((exp && exp.groups.find(x => x.g === 'PESCADO')) || {}).note || '';
-    const ctx = { slot, trainingDay, fishNote: /azul/.test(fishNote) ? 'azul' : /blanco/.test(fishNote) ? 'blanco' : '', dinnerPrefer, needed: new Set(wanted.map(w => w.g)) };
+    const micro = { pro: !microToday.pro.length, pre: MICRO_MAIN.includes(slot) && !microToday.pre[slot].length };
+    const ctx = { slot, trainingDay, fishNote: /azul/.test(fishNote) ? 'azul' : /blanco/.test(fishNote) ? 'blanco' : '', dinnerPrefer, needed: new Set(wanted.map(w => w.g)), micro };
     const cands = applyNutriPrefs(mealCandidates(slot).filter(c => !usedTexts.has(keyOf(c.text))), ctx);
     const proposals = bikeDuring ? [{ parts: [NUTRI.bikeDuring.food], drinks: NUTRI.bikeDuring.drinks, covers: [], later: [], missing: [] }]
       : needs.length ? proposeMeals(needs, cands) : [];
@@ -2391,6 +2401,81 @@ function xmasTip(iso) {
 
 // ───────────────────────── Arranque ─────────────────────────
 
+// ───────────────────────── Microbiota ─────────────────────────
+
+const MICRO_IDEAS = {
+  pro: 'Un yogur natural o kéfir (desayuno, merienda o postre), o pepinillos, aceitunas o chucrut con la comida.',
+  COM: 'En la comida: legumbre, cebolla, ajo, puerro, alcachofa, espárragos, setas o arroz; o patata o arroz cocidos el día antes y enfriados.',
+  CEN: 'En la cena: puerro, cebolla, espárragos, alcachofa o setas con el huevo o el pescado; o patata cocida y enfriada.'
+};
+
+/** Líneas de resumen de la microbiota de un día (para la tarjeta de Hoy y la hoja de Progreso). */
+function microLines(m) {
+  const lines = [];
+  lines.push(`${m.pro.length ? '✅' : '⬜'} Probiótico${m.pro.length ? ': ' + m.pro.join(', ') : ''}`);
+  MICRO_MAIN.forEach(k => {
+    const p = m.pre[k];
+    lines.push(`${p.length ? '✅' : '⬜'} Prebiótico en la ${k === 'COM' ? 'comida' : 'cena'}${p.length ? ': ' + p.map(x => x.words.join(', ')).join(', ') : ''}`);
+  });
+  if (m.harm.length) lines.push(`⚠️ Perjudica: ${m.harm.join(', ')}`);
+  return lines;
+}
+
+function renderMicroCard(m) {
+  const box = $('#eatMicro');
+  box.innerHTML = '';
+  const card = el('details', 'card micro-card ' + m.level);
+  card.open = m.level !== 'good';
+  card.appendChild(el('summary', '', m.level === 'good'
+    ? '🦠 Microbiota: objetivo de hoy cumplido'
+    : `🦠 Microbiota: falta ${m.missing.join(', ')}`));
+  const ul = el('ul', 'micro-lines');
+  microLines(m).forEach(t => ul.appendChild(el('li', '', t)));
+  card.appendChild(ul);
+  const ideas = [];
+  if (!m.pro.length) ideas.push(MICRO_IDEAS.pro);
+  MICRO_MAIN.forEach(k => { if (!m.pre[k].length) ideas.push(MICRO_IDEAS[k]); });
+  ideas.forEach(t => card.appendChild(el('p', 'hint', '💡 ' + t)));
+  box.appendChild(card);
+}
+
+function openMicroSheet(d) {
+  const x = parseIso(d.date);
+  $('#microTitle').textContent = `🦠 Microbiota · ${WEEKDAYS[x.getDay()]} ${x.getDate()} ${MONTHS[x.getMonth()]}`;
+  const ul = $('#microDetail');
+  ul.innerHTML = '';
+  microLines(d.micro).forEach(t => ul.appendChild(el('li', '', t)));
+  $('#microLevel').textContent = `Valoración: ${LEVEL_TEXT[d.micro.level]}. Objetivo: un probiótico al día y algún prebiótico en comida y cena.`;
+  $('#microSheet').showModal();
+}
+
+/** Consejos de microbiota de una receta, sacados de sus ingredientes. */
+function recipeMicro(r) {
+  const text = r.ing.map(i => i[0]).join(', ');
+  const pre = microPrebiotics(text);
+  const pro = microProbiotics(text);
+  const tips = [];
+  if (r.micro) tips.push(r.micro);
+  if (/\b(patata|arroz|avena|lenteja|garbanzo|alubia)/.test(normText(text)) && !/enfri|dia antes|frio/.test(normText(r.steps.join(' ')))) {
+    tips.push('Almidón resistente: cuece la patata, el arroz o la legumbre el día antes y guárdala en la nevera; fría o recalentada tiene más fibra fermentable.');
+  }
+  if (!pro.length) tips.push('Probiótico: acompaña con pepinillos, aceitunas o chucrut, o toma un yogur natural o kéfir de postre.');
+  if (r.red) tips.push('Lleva carne roja: el documento de microbiota pide moderarla. Mejor una vez por semana como mucho.');
+  return { pre, pro, tips };
+}
+
+function renderRecipeMicro(r) {
+  const m = recipeMicro(r);
+  $('#rcMicroPre').textContent = m.pre.length
+    ? `Prebióticos: ${m.pre.map(p => `${p.words.join(', ')} (${p.label})`).join(' · ')}`
+    : 'Sin prebióticos destacados.';
+  $('#rcMicroPro').textContent = m.pro.length ? `Probióticos: ${m.pro.join(', ')}` : '';
+  $('#rcMicroPro').hidden = !m.pro.length;
+  const ul = $('#rcMicroTips');
+  ul.innerHTML = '';
+  m.tips.forEach(t => ul.appendChild(el('li', '', t)));
+}
+
 // ───────────────────────── Planificador semanal y recetas ─────────────────────────
 
 const wpPrefs = () => ({ ...WP_DEFAULT_PREFS, ...store.get('wp:prefs', {}) });
@@ -2625,6 +2710,7 @@ function openRecipe(id, ctx) {
   const steps = $('#rcSteps');
   steps.innerHTML = '';
   r.steps.forEach(s => steps.appendChild(el('li', '', s)));
+  renderRecipeMicro(r);
   $('#rcBaby').textContent = r.baby || '';
   const rules = $('#rcBabyRules');
   rules.innerHTML = '';
@@ -2641,7 +2727,9 @@ function openRecipe(id, ctx) {
     const need = planNeeds(currentScheme())[ctx.d][ctx.slot];
     const alts = $('#rcAlts');
     alts.innerHTML = '';
-    candidatesFor(ctx.d, ctx.slot, need, prefs, used, null).filter(x => x.id !== id).slice(0, 8).forEach(x => {
+    const redUsed = plan.days.flatMap((x, dd) => PLAN_SLOTS.filter(sl => !(dd === ctx.d && sl === ctx.slot)).map(sl => x[sl]))
+      .filter(rid => RECIPE[rid] && RECIPE[rid].red).length;
+    candidatesFor(ctx.d, ctx.slot, need, prefs, used, null, redUsed).filter(x => x.id !== id).slice(0, 8).forEach(x => {
       alts.appendChild(makeChip(`${x.name} · ${x.time}'`, {
         cls: 'combo', onClick: () => {
           plan.days[ctx.d][ctx.slot] = x.id;

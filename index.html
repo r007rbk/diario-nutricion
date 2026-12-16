@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body>
   <header class="topbar">
@@ -64,6 +64,7 @@
       <button type="button" class="scan-open" id="scanOpen">📷 Revisar un producto <small>código de barras o ingredientes</small></button>
       <p class="hint xmas-tip" id="xmasTip" hidden></p>
       <p class="hint eat-intro" id="eatIntro"></p>
+      <div id="eatMicro"></div>
       <div id="eatCards"></div>
       <div id="eatDone"></div>
     </div>
@@ -138,7 +139,7 @@
       <span class="pdot todo"></span>Pendiente hoy <span class="pdot none"></span>Sin datos
     </p>
     <section class="card progress-help">
-      <p class="hint">Desayuno, comida y cena: verde si haces el plato Harvard (verdura + proteína + integral); si no, el menú ideal suma puntos. Media mañana, merienda y post-entreno: verde si es sano; el menú ideal suma. En rojo: algo no sano (refrescos, bollería, fritos, embutido, alcohol, zumos, dulces…) o una comida que tocaba y no está registrada. Entreno: verde si entrenaste.</p>
+      <p class="hint">Desayuno, comida y cena: verde si haces el plato Harvard (verdura + proteína + integral); si no, el menú ideal suma puntos. Media mañana, merienda y post-entreno: verde si es sano; el menú ideal suma. En rojo: algo no sano (refrescos, bollería, fritos, embutido, alcohol, zumos, dulces…) o una comida que tocaba y no está registrada. Entreno: verde si entrenaste. 🦠 Microbiota (aparte, no cuenta en la nota del día): verde con un probiótico en el día y algún prebiótico en comida y cena; ámbar si falta algo o hubo algo que la perjudica (carne roja, embutido, fritos, azúcar, edulcorantes…).</p>
       <label class="field">Valorado desde (inicio del esquema actual)
         <input type="date" id="progressSince">
       </label>
@@ -419,6 +420,19 @@
     </form>
   </dialog>
 
+  <!-- Microbiota de un día (Progreso) -->
+  <dialog id="microSheet" class="sheet">
+    <form method="dialog">
+      <header class="sheet-head">
+        <h3 id="microTitle">🦠 Microbiota</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar">✕</button>
+      </header>
+      <ul class="micro-lines" id="microDetail"></ul>
+      <p class="hint" id="microLevel"></p>
+      <p class="hint">Prebióticos: legumbre, ajo, cebolla, puerro, espárrago, alcachofa, guisante, cebada, arroz, setas, semillas, algas, fruta (pectinas) y almidón resistente (patata, arroz o legumbre cocidos y enfriados). Probióticos: yogur, kéfir, queso curado, kombucha, chucrut, kimchi, tempeh y encurtidos.</p>
+    </form>
+  </dialog>
+
   <!-- Ficha de receta -->
   <dialog id="recipeSheet" class="sheet">
     <form method="dialog">
@@ -435,6 +449,12 @@
       <section>
         <h4 class="rc-h">Cómo se hace</h4>
         <ol class="rc-steps" id="rcSteps"></ol>
+      </section>
+      <section class="rc-micro">
+        <h4 class="rc-h">🦠 Microbiota</h4>
+        <p id="rcMicroPre"></p>
+        <p id="rcMicroPro" hidden></p>
+        <ul id="rcMicroTips"></ul>
       </section>
       <section class="rc-baby" id="rcTmx" hidden>
         <h4 class="rc-h">Con tu Thermomix TM21</h4>
@@ -464,9 +484,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="plan.js?v=23"></script>
-  <script src="recipes.js?v=23"></script>
-  <script src="weekplan.js?v=23"></script>
-  <script src="app.js?v=23"></script>
+  <script src="plan.js?v=24"></script>
+  <script src="recipes.js?v=24"></script>
+  <script src="weekplan.js?v=24"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>

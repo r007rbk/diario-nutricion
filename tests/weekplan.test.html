@@ -90,5 +90,33 @@ eq('entre semana entra Thermomix larga', wk.some(r => r.tmx && r.time > 20), tru
 eq('Thermomix: tiempo activo menor que el total', tmx.every(r => r.active && r.active <= r.time), true);
 eq('con Thermomix sigue el esquema', planTmx.days.every((x, d) => RECIPE[x.CEN].groups.includes(d % 2 ? 'HUEVO' : 'PESCADO')), true);
 
+// ── Microbiota ──
+const preKeys = t => microPrebiotics(t).map(p => p.key);
+eq('micro: legumbre = GOS', preKeys('Lentejas con zanahoria').includes('gos'), true);
+eq('micro: setas y espárragos', preKeys('Revuelto de setas y espárragos trigueros'), ['fructanos', 'betaglucanos']);
+eq('micro: patata fría = almidón resistente', preKeys('Ensalada de patata con atún').includes('almidon'), true);
+eq('micro: paella = arroz', preKeys('Paella con verduras y rape').includes('betaglucanos'), true);
+eq('micro: fruta con pectina', preKeys('Manzana'), ['pectinas']);
+eq('micro: "esperar" no es pera', preKeys('esperar'), []);
+eq('micro: probióticos', [microProbiotics('Yogur natural con nueces'), microProbiotics('Bebida: kéfir'), microProbiotics('ensalada con aceitunas')], [['yogur'], ['kéfir'], ['encurtidos']]);
+eq('micro: aceite de oliva no es encurtido', microProbiotics('Aceite de oliva virgen extra'), []);
+eq('micro: perjudica', microHarm('Entrecot con patatas fritas y coca cola zero'), ['carne roja', 'edulcorantes', 'fritos']);
+eq('micro: salmón no es carne roja', microHarm('Lomo de salmón a la plancha'), []);
+const mGood = microbiotaDay({ DES: 'Yogur natural con avena', COM: 'Lentejas con verduras', CEN: 'Merluza con puerros y patata' }, 'past');
+eq('micro: día completo = bien', [mGood.level, mGood.missing], ['good', []]);
+const mNoPro = microbiotaDay({ COM: 'Lentejas con verduras', CEN: 'Revuelto de setas' }, 'past');
+eq('micro: sin probiótico = regular', [mNoPro.level, mNoPro.missing], ['mid', ['probiótico']]);
+eq('micro: hoy incompleto = pendiente', microbiotaDay({ COM: 'Lentejas' }, 'today').level, 'todo');
+eq('micro: día pasado vacío = mal', microbiotaDay({}, 'past').level, 'bad');
+eq('micro: completo con carne roja = regular', microbiotaDay({ DES: 'Kéfir', COM: 'Ternera con cebolla y arroz', CEN: 'Tortilla de espárragos' }, 'past').level, 'mid');
+eq('micro: bonus a lo que falta', [microBonus('Yogur natural', { pro: true }) > 0, microBonus('Yogur natural', { pro: false }), microBonus('Filete de ternera', {}) < 0], [true, 0, true]);
+eq('micro: tempeh es legumbre', classifyMeal('Tempeh a la plancha').groups, ['LEGUMBRE']);
+
+// ── Carne roja como mucho 1 vez por semana ──
+const meatScheme = Array.from({ length: 7 }, () => ({ slots: { COM: { groups: [{ g: 'CARNE' }], libre: false }, CEN: { groups: [{ g: 'PESCADO' }], libre: false } } }));
+const redCounts = ['a', 'b', 'c', 'd', 'e'].map(seed => generateWeek(meatScheme, { ...prefs, maxWeekday: 999 }, seed).days.filter(x => RECIPE[x.COM].red).length);
+eq('carne roja ≤ 1 por semana', redCounts.every(n => n <= 1), true);
+eq('recetas nuevas de microbiota', ['tempeh-brocoli-puerro', 'ens-patata-fria-salmon', 'tmx-crema-alcachofa-huevos'].every(id => RECIPE[id]), true);
+
 document.getElementById('out').textContent = results.join('\n');
 </script>
