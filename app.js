@@ -1,7 +1,7 @@
 'use strict';
 
 // Cambia junto con ?v= en index.html y VERSION en sw.js.
-const APP_VERSION = 26;
+const APP_VERSION = 27;
 // Versión del script de Google que necesita esta app (solo cambia cuando cambia Code.gs).
 const SCRIPT_REQUIRED = 10;
 
@@ -2717,18 +2717,24 @@ function renderIdeas() {
   chipRow('#ideaSlot', [['', 'Comida y cena'], ['COM', 'Comida'], ['CEN', 'Cena']], 'slot');
   chipRow('#ideaProt', [['', 'Todas'], ...MAIN_PROTEINS.map(g => [g, groupLabel(g)])], 'prot');
   chipRow('#ideaTmx', [['', 'Todas'], ['tmx', 'Thermomix'], ['af', 'Freidora de aire'], ['none', 'Sin aparato']], 'tool');
-  const list = RECIPES.filter(r => r.time <= f.time && (!f.slot || r.slots.includes(f.slot)) && (!f.prot || r.groups.includes(f.prot))
+  const query = $('#ideaSearch').value.trim();
+  const terms = searchTerms(query);
+  const found = {};
+  const list = RECIPES.filter(r => (found[r.id] = recipeSearch(r, terms)) !== null)
+    .filter(r => r.time <= f.time && (!f.slot || r.slots.includes(f.slot)) && (!f.prot || r.groups.includes(f.prot))
     && (!f.tool || (f.tool === 'none' ? !r.tmx && !r.af : !!r[f.tool])))
     .sort((a, b) => a.time - b.time || a.name.localeCompare(b.name, 'es'));
   const box = $('#ideaList');
   box.innerHTML = '';
-  if (!list.length) box.appendChild(el('p', 'hint eat-intro', 'Ninguna receta con esos filtros.'));
+  if (terms.length) box.appendChild(el('p', 'hint eat-intro', list.length ? `${list.length} ${list.length === 1 ? 'receta' : 'recetas'} con «${query}».` : ''));
+  if (!list.length) box.appendChild(el('p', 'hint eat-intro', terms.length ? 'Ninguna receta lleva todo eso. Prueba con menos ingredientes o quita filtros.' : 'Ninguna receta con esos filtros.'));
   list.forEach(r => {
     const row = el('button', 'card wp-meal idea');
     row.type = 'button';
     row.appendChild(el('span', 'wp-slot', PLAN_SLOTS.filter(s => r.slots.includes(s)).map(s => SLOT_NAME[s]).join(' · ')));
     row.appendChild(el('span', 'wp-name', r.name));
     row.appendChild(el('span', 'wp-meta', `${timeBadge(r)} · ${r.level === 1 ? 'fácil' : 'media'} · ${groupIcons(r)}`));
+    if (found[r.id] && found[r.id].length) row.appendChild(el('span', 'wp-meta idea-found', `Lleva: ${found[r.id].join(', ')}`));
     row.addEventListener('click', () => openRecipe(r.id, null));
     box.appendChild(row);
   });
@@ -2839,6 +2845,7 @@ function initWeekPlanner() {
   ['#wpMaxWeekday', '#wpMaxWeekend', '#wpTmx', '#wpMaxTmx', '#wpAf', '#wpAdults', '#wpBabies'].forEach(id => $(id).addEventListener('change', saveWpPrefs));
   document.querySelectorAll('#shopSeg button').forEach(b => b.addEventListener('click', () => { state.shopFrom = b.dataset.from; renderShop(); }));
   $('#shopShare').addEventListener('click', shareShop);
+  $('#ideaSearch').addEventListener('input', () => renderIdeas());
   $('#shopMerc').addEventListener('change', e => { store.set('wp:merc', e.target.checked); renderShop(); });
   $('#shopReset').addEventListener('click', () => { store.set('wp:bought:' + state.wpStart, []); renderShop(); });
   state.eatTab = store.get('eatTab', 'today');

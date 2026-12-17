@@ -503,3 +503,7 @@ details.shop-sec summary { cursor: pointer; }
 .merc-check.warn { color: var(--warn); }
 .merc-none { font-size: .8rem; color: var(--muted); }
 .merc.bad .merc-none { color: var(--err); }
+
+.idea-search { margin-top: 4px; }
+.idea-search input { width: 100%; box-sizing: border-box; font-size: 1rem; padding: .6rem .8rem; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); margin-bottom: .5rem; }
+.idea-found { grid-column: 2; color: var(--accent); }

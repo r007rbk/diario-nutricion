@@ -282,3 +282,31 @@ function mercadonaPick(it, catalog = (typeof MERCADONA !== 'undefined' ? MERCADO
     .sort((a, b) => rank(a) - rank(b) || a.cost - b.cost);
   return { pick: good[0] || null, discarded: rows.filter(r => r.check.verdict === 'bad'), note: entry.note || '' };
 }
+
+// ───────────── Buscador de recetas por ingredientes ─────────────
+const SEARCH_STOP = new Set(['con', 'de', 'del', 'y', 'e', 'la', 'el', 'las', 'los', 'en', 'a', 'al', 'o']);
+
+/** «garbanzos, bacalao» → ['garbanzo', 'bacalao']. Con comas, cada trozo es un término; si no, cada palabra. */
+function searchTerms(q) {
+  const t = normText(q).trim();
+  if (!t) return [];
+  const parts = t.includes(',') ? t.split(/\s*,\s*|\s+y\s+/) : t.split(/\s+/);
+  return parts.map(p => p.split(/\s+/).filter(w => !SEARCH_STOP.has(w)).map(w => w.replace(/(es|s)$/, '').replace(/[^a-z0-9ñ]/g, '')).filter(w => w.length >= 2))
+    .filter(ws => ws.length);
+}
+
+/**
+ * Ingredientes de la receta que casan con la búsqueda (todos los términos tienen que estar,
+ * en el nombre o en los ingredientes). → null si no casa; [] si casa solo por el nombre.
+ */
+function recipeSearch(r, terms) {
+  if (!terms.length) return [];
+  const hit = (text, ws) => ws.every(w => new RegExp(`\\b${w}`).test(normText(text)));
+  const found = [];
+  for (const ws of terms) {
+    const ing = r.ing.filter(i => hit(i[0], ws)).map(i => i[0]);
+    if (!ing.length && !hit(r.name, ws)) return null;
+    ing.forEach(n => { if (!found.includes(n)) found.push(n); });
+  }
+  return found;
+}

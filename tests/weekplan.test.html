@@ -178,5 +178,14 @@ const realList = shoppingList(generateWeek(scheme, prefs, 'merc'), prefs).filter
 const picks = realList.map(it => mercadonaPick(it)).filter(m => m && m.pick);
 eq('mercadona: semana real con precios', picks.length >= realList.length * 0.8 && picks.every(m => m.pick.cost > 0 && m.pick.cost < 40), true);
 
+// ── Buscador ──
+eq('buscador: términos', [searchTerms('garbanzos, bacalao'), searchTerms('Pimiento rojo y huevos'), searchTerms('  ')], [[['garbanzo'], ['bacalao']], [['pimiento'], ['rojo'], ['huevo']], []]);
+const srch = q => RECIPES.filter(r => recipeSearch(r, searchTerms(q)) !== null).map(r => r.id);
+eq('buscador: garbanzos y bacalao a la vez', srch('garbanzos, bacalao').every(id => RECIPE[id].ing.some(i => /garbanzo/i.test(i[0])) && RECIPE[id].ing.some(i => /bacalao/i.test(i[0]))), true);
+eq('buscador: garbanzos encuentra varias', srch('garbanzos').length >= 4, true);
+eq('buscador: sin acentos ni plural', srch('salmon').length, srch('Salmón').length);
+eq('buscador: devuelve los ingredientes encontrados', recipeSearch(RECIPE['af-salmon-papillote'], searchTerms('salmón, calabacín')), ['Salmón (lomo)', 'Calabacín']);
+eq('buscador: nada raro', srch('xyzzy'), []);
+
 document.getElementById('out').textContent = results.join('\n');
 </script>
